@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T21:00:40.064Z",
+  "updatedAt": "2026-12-01T21:00:19.527Z",
   "source": "금융감독원 금융상품통합비교공시 오픈API",
   "deposits": [
     {
@@ -41,6 +41,36 @@
       "group": "저축은행",
       "joinWay": "스마트폰",
       "note": "최고우대금리 : 0.4%\n- 당행 정기예금 첫거래 고객 우대 : 0.3%\n(고시금리 포함)\n- 개인(신용)정보 마케팅(SMS)동의 유지 : 0.1%\n(고시금리 미포함)"
+    },
+    {
+      "bank": "바로저축은행",
+      "product": "스마트정기예금(인터넷)",
+      "baseRate": 4.26,
+      "maxRate": 4.26,
+      "term": 12,
+      "group": "저축은행",
+      "joinWay": "인터넷",
+      "note": "없음"
+    },
+    {
+      "bank": "바로저축은행",
+      "product": "SB톡톡 정기예금(비대면)",
+      "baseRate": 4.26,
+      "maxRate": 4.26,
+      "term": 12,
+      "group": "저축은행",
+      "joinWay": "스마트폰",
+      "note": "없음"
+    },
+    {
+      "bank": "흥국저축은행",
+      "product": "비대면 정기예금",
+      "baseRate": 4.26,
+      "maxRate": 4.26,
+      "term": 12,
+      "group": "저축은행",
+      "joinWay": "스마트폰",
+      "note": "없음"
     },
     {
       "bank": "애큐온저축은행",
@@ -144,6 +174,16 @@
     },
     {
       "bank": "바로저축은행",
+      "product": "정기예금",
+      "baseRate": 4.2,
+      "maxRate": 4.2,
+      "term": 12,
+      "group": "저축은행",
+      "joinWay": "영업점",
+      "note": "없음"
+    },
+    {
+      "bank": "바로저축은행",
       "product": "바로6개월 정기예금(비대면)",
       "baseRate": 4.2,
       "maxRate": 4.2,
@@ -160,46 +200,6 @@
       "term": 12,
       "group": "저축은행",
       "joinWay": "스마트폰",
-      "note": "없음"
-    },
-    {
-      "bank": "우리저축은행",
-      "product": "정기예금",
-      "baseRate": 4.2,
-      "maxRate": 4.2,
-      "term": 12,
-      "group": "저축은행",
-      "joinWay": "영업점",
-      "note": "없음"
-    },
-    {
-      "bank": "바로저축은행",
-      "product": "스마트정기예금(인터넷)",
-      "baseRate": 4.16,
-      "maxRate": 4.16,
-      "term": 12,
-      "group": "저축은행",
-      "joinWay": "인터넷",
-      "note": "없음"
-    },
-    {
-      "bank": "바로저축은행",
-      "product": "SB톡톡 정기예금(비대면)",
-      "baseRate": 4.16,
-      "maxRate": 4.16,
-      "term": 12,
-      "group": "저축은행",
-      "joinWay": "스마트폰",
-      "note": "없음"
-    },
-    {
-      "bank": "유안타저축은행",
-      "product": "회전정기예금 (변동금리)",
-      "baseRate": 4.16,
-      "maxRate": 4.16,
-      "term": 12,
-      "group": "저축은행",
-      "joinWay": "영업점",
       "note": "없음"
     }
   ],
