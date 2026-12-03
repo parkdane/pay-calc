@@ -2,10 +2,7 @@
 
 import { useMemo, useState } from "react";
 import rates from "@/data/tax-rates-2026.json";
-import civil from "@/data/salary-civil-2026.json";
-import police from "@/data/salary-police-2026.json";
-import fire from "@/data/salary-fire-2026.json";
-import teacher from "@/data/salary-teacher-2026.json";
+import { civil, police, fire, teacher } from "@/data/salary";
 import { monthlyIncomeTax } from "@/lib/incomeTax";
 import salaryData from "@/data/salary-compare.json";
 import AdSlot from "@/components/AdSlot";

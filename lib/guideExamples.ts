@@ -7,9 +7,8 @@ import { MEDIAN_INCOME_2026, AVG_HOUSEHOLD_INCOME } from "@/lib/medianIncome";
 import { calcLeap, calcYouthFuture, SOLDIER, LEAP_MONTHS, YOUTH } from "@/lib/policySavings";
 import pctData from "@/data/income-percentile-2024.json";
 import salaryCompare from "@/data/salary-compare.json";
-import militaryPay from "@/data/salary-military-2026.json";
+import { military as militaryPay, civil as civilPay } from "@/data/salary";
 import taxRates from "@/data/tax-rates-2026.json";
-import civilPay from "@/data/salary-civil-2026.json";
 import civilHist from "@/data/pension-civil-history.json";
 import { overtimeHourlyRate, BASE_HOBONG, MAX_HOURS } from "@/lib/overtime";
 import { getPayoutRate, NATIONAL_AVG_INCOME_2026 } from "@/lib/pensionCalc";
@@ -419,8 +418,3 @@ export const npBRows = [1500000, 2500000, A_VALUE_2026, 4500000, 6000000].map((B
 });
 export const npBLow = { B: 1500000, m: np20(1500000) };
 export const npBHigh = { B: 6000000, m: np20(6000000) };
-
-// ── 군인 실수령액 가이드 설명문용 (CTR 테스트 2026-11-16) ──
-const sPay = (rank: string) => militaryPay.soldier.rows.find((r) => r.rank === rank)!.pay;
-const manShort = (n: number) => `${(n / 10000).toLocaleString("ko-KR")}만 원`;
-export const militaryGuideDesc = `${militaryPay.year}년 군인 월급: 이병 ${manShort(sPay("이병"))}·일병 ${manShort(sPay("일병"))}·상병 ${manShort(sPay("상병"))}·병장 ${manShort(sPay("병장"))}, 하사 1호봉 ${won(militaryPay.officerTables[0].rows[0].pay[0] as number)}·소위 1호봉 ${won(militaryPay.officerTables[1].rows[0].pay[0] as number)}. 병사와 간부 실수령액이 갈리는 이유를 계급별로 정리했습니다.`;

@@ -1,14 +1,13 @@
 // 봉급표 상세 페이지용 분석 섹션 (서버 컴포넌트)
-// - 2026년 값: 페이지 표와 같은 salary-*-2026.json
-// - 2025년 값: 국가법령정보센터 공무원보수규정 개정 이력(pension-*-history.json)의 2025년 스냅샷
+// - 올해 값: 페이지 표와 같은 data/salary.ts(SALARY_YEAR)
+// - 전년 값: 국가법령정보센터 공무원보수규정 개정 이력(pension-*-history.json)의 전년도 마지막 스냅샷
 // 숫자는 모두 데이터에서 계산하며, 문장도 계산 결과에 따라 만들어진다.
 import Link from "next/link";
 import SimpleTable from "@/components/SimpleTable";
-import civil from "@/data/salary-civil-2026.json";
-import police from "@/data/salary-police-2026.json";
-import fire from "@/data/salary-fire-2026.json";
-import teacher from "@/data/salary-teacher-2026.json";
-import military from "@/data/salary-military-2026.json";
+import { civil, police, fire, teacher, military, SALARY_YEAR } from "@/data/salary";
+
+const Y = SALARY_YEAR;
+const PY = SALARY_YEAR - 1;
 import civilHist from "@/data/pension-civil-history.json";
 import pfHist from "@/data/pension-police_fire-history.json";
 import teacherHist from "@/data/pension-teacher-history.json";
@@ -28,7 +27,7 @@ const iga = (word: string) => {
 };
 
 function prevSnapshot(hist: unknown): Snap {
-  const snaps = (hist as Snap[]).filter((s) => s.efYd < "20260101");
+  const snaps = (hist as Snap[]).filter((s) => s.efYd < `${Y}0101`);
   return snaps.reduce((a, b) => (b.efYd > a.efYd ? b : a));
 }
 
@@ -109,7 +108,7 @@ export default function SalaryInsights({ slug }: { slug: string }) {
         : `1호봉 평균 인상률은 ${pct(low)}, 20호봉은 ${pct(high)}입니다.`
       : "";
 
-  const raiseHead = isTeacher ? ["호봉", "2025년", "2026년", "인상액", "인상률"] : ["계급·직급", "1호봉", "10호봉", "20호봉"];
+  const raiseHead = isTeacher ? ["호봉", `${PY}년`, `${Y}년`, "인상액", "인상률"] : ["계급·직급", "1호봉", "10호봉", "20호봉"];
   const raiseRows: string[][] = isTeacher
     ? [1, 9, 14, 20, 30, 40].map((h) => {
         const s = series[0];
@@ -144,13 +143,13 @@ export default function SalaryInsights({ slug }: { slug: string }) {
   return (
     <>
       <section className="space-y-3 text-[#5B6478]">
-        <h2 className="text-xl font-bold text-[#1B2A4A]">2025년보다 얼마나 올랐나</h2>
+        <h2 className="text-xl font-bold text-[#1B2A4A]">{PY}년보다 얼마나 올랐나</h2>
         <p className="text-sm leading-relaxed">
-          2025년 봉급표와 같은 호봉끼리 비교하면 {pct(minR)}~{pct(maxR)} 올랐습니다. {trend}
+          {PY}년 봉급표와 같은 호봉끼리 비교하면 {pct(minR)}~{pct(maxR)} 올랐습니다. {trend}
         </p>
         <SimpleTable head={raiseHead} rows={raiseRows} minWidth={isTeacher ? 420 : 560} />
         <p className="text-xs text-[#8B93A6]">
-          2025년 값은 국가법령정보센터의 공무원보수규정 개정 이력(2025년 시행분) 기준입니다. 수당은 포함하지 않았습니다.
+          {PY}년 값은 국가법령정보센터의 공무원보수규정 개정 이력({PY}년 시행분) 기준입니다. 수당은 포함하지 않았습니다.
         </p>
       </section>
 
@@ -193,7 +192,7 @@ export function CrossCompare() {
   const sowiMax = Math.max(...cols.find((c) => c.label === "소위")!.m.keys());
   return (
     <section className="space-y-3 text-[#5B6478]">
-      <h2 className="text-xl font-bold text-[#1B2A4A]">같은 호봉, 직군별 기본급 비교 (2026년)</h2>
+      <h2 className="text-xl font-bold text-[#1B2A4A]">같은 호봉, 직군별 기본급 비교 ({Y}년)</h2>
       <p className="text-sm leading-relaxed">
         1호봉은 일반직 9급·순경·하사가 같지만, 호봉이 쌓일수록 봉급표마다 오르는 폭이 달라 차이가 벌어집니다. 10호봉 기준으로는{" "}
         {top.label}({won(top.v)}){iga(top.label)} 가장 높고 {bottom.label}({won(bottom.v)}){iga(bottom.label)} 가장 낮아 {won(top.v - bottom.v)} 차이가 납니다.

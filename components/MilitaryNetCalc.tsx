@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import military from "@/data/salary-military-2026.json";
+import { military } from "@/data/salary";
 import cfg from "@/data/military-allowances-2026.json";
 import { monthlyIncomeTax } from "@/lib/incomeTax";
 import salaryData from "@/data/salary-compare.json";

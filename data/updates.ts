@@ -5,6 +5,12 @@ export type UpdateEntry = { date: string; items: UpdateItem[] };
 
 export const UPDATES: UpdateEntry[] = [
   {
+    date: "2026-12-03",
+    items: [
+      { text: "봉급표 5개 페이지에 2027년 봉급표 확정 일정 안내 추가(정부 예산안 평균 3.9% 인상, 공무원보수규정 개정 후 확정되는 대로 반영)", href: "/salary" },
+    ],
+  },
+  {
     date: "2026-11-24",
     items: [
       {

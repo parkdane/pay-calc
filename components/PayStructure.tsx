@@ -2,10 +2,7 @@
 // 모든 금액·요율은 계산기와 같은 데이터 파일에서 읽어서, 본문과 계산기 값이 항상 일치하도록 한다.
 import rates from "@/data/tax-rates-2026.json";
 import mil from "@/data/military-allowances-2026.json";
-import civil from "@/data/salary-civil-2026.json";
-import police from "@/data/salary-police-2026.json";
-import teacher from "@/data/salary-teacher-2026.json";
-import military from "@/data/salary-military-2026.json";
+import { civil, police, teacher, military } from "@/data/salary";
 
 const won = (n: number) => Math.round(n).toLocaleString("ko-KR") + "원";
 const pct = (r: number) => `${+(r * 100).toFixed(3)}%`;

@@ -10,11 +10,7 @@ import Link from "next/link";
 import RelatedCalcs from "@/components/RelatedCalcs";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 
-import civil from "@/data/salary-civil-2026.json";
-import military from "@/data/salary-military-2026.json";
-import police from "@/data/salary-police-2026.json";
-import fire from "@/data/salary-fire-2026.json";
-import teacher from "@/data/salary-teacher-2026.json";
+import { civil, military, police, fire, teacher, SALARY_YEAR, NEXT_YEAR_PLAN } from "@/data/salary";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const DATA: Record<string, any> = { civil, military, police, fire, teacher };
@@ -55,7 +51,7 @@ function snippet(slug: string, d: any): string {
     return `${d.year}년 군인 봉급: 병장 ${wonShort(soldier("병장"))}·상병 ${wonShort(soldier("상병"))}, 하사 1호봉 ${wonShort(nco.rows[0].pay[0])}, 소위 1호봉 ${wonShort(officer.rows[0].pay[0])}. 부사관·장교 계급·호봉별 전체 표와 실수령액 계산기.`;
   }
   if (slug === "teacher") {
-    return `${d.year}년 교원 봉급표: 초임 9호봉 ${wonShort(payAt(d, 9, 0)!)}, 20호봉 ${wonShort(payAt(d, 20, 0)!)}, 40호봉 ${wonShort(payAt(d, 40, 0)!)}. 유·초·중·고 교사 1~40호봉 전체 표와 교직·담임수당 포함 실수령액 계산기.`;
+    return `${d.year}년 교원 봉급표(국공립 유치원·초·중·고 공통 국가호봉): 초임 9호봉 ${wonShort(payAt(d, 9, 0)!)}, 20호봉 ${wonShort(payAt(d, 20, 0)!)}, 40호봉 ${wonShort(payAt(d, 40, 0)!)}. 1~40호봉 전체 표와 교직·담임수당 포함 실수령액 계산기.`;
   }
   const first = d.columns[0];
   const second = slug === "civil" ? 2 : 3; // 일반직은 7급, 경찰·소방은 경위·소방위
@@ -90,6 +86,10 @@ const RELATED: Record<string, { title: string; hrefs: string[] }> = {
   teacher: { title: "교사가 함께 많이 쓰는 계산기", hrefs: ["/calc/teacher-net", "/calc/retirement-age", "/calc/severance-pay"] },
   military: { title: "군인이 함께 많이 쓰는 계산기", hrefs: ["/calc/severance-pay", "/calc/youth-save", "/calc/savings-goal"] },
 };
+
+// 다음 해 봉급표 안내: 다음 해 인상 계획이 있고(NEXT_YEAR_PLAN) 아직 그해 봉급표로 교체 전일 때만 표시.
+// 새해 봉급표로 교체해 SALARY_YEAR가 바뀌면 자동으로 사라진다.
+const SHOW_NEXT_YEAR_NOTICE = NEXT_YEAR_PLAN.year === SALARY_YEAR + 1;
 
 export function generateStaticParams() {
   return Object.keys(DATA).map((slug) => ({ slug }));
@@ -139,6 +139,13 @@ export default async function SalaryPage({
           출처: {d.source} · 최종 갱신 {d.updatedAt}
         </p>
       </header>
+      {SHOW_NEXT_YEAR_NOTICE && (
+        <p className="rounded-xl bg-[rgba(46,68,148,0.04)] p-3 text-xs leading-relaxed text-[#5B6478]">
+          <b className="text-[#1B2A4A]">{NEXT_YEAR_PLAN.year}년 봉급표는?</b> {NEXT_YEAR_PLAN.basis}에 공무원 보수 평균{" "}
+            {NEXT_YEAR_PLAN.avgRaisePct}% 인상이 반영됐습니다. 호봉별 금액은 공무원보수규정 개정(예년에는 12월 말 국무회의)으로
+            확정되며, 확정되는 대로 이 페이지에 반영합니다. 그 전까지는 {SALARY_YEAR}년 확정 봉급표입니다.
+          </p>
+      )}
 
       {/* 계산기 CTA (표 위) */}
       {isMilitary ? (
