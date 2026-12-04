@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import MoneyInput from "@/components/MoneyInput";
 import AdSlot from "@/components/AdSlot";
-import { calcNationalPensionPremium, LOW_INCOME_SUPPORT_MAX } from "@/lib/nationalPensionPremiumCalc";
+import { calcNationalPensionPremium, LOW_INCOME_SUPPORT_MAX, RATE } from "@/lib/nationalPensionPremiumCalc";
+import { RATE_YEAR, pctText } from "@/data/insuranceRates";
 
 const won = (n: number) => Math.round(n).toLocaleString("ko-KR") + "원";
 
@@ -51,7 +52,7 @@ export default function NationalPensionPremiumCalc() {
             )}
             <dl className="divide-y divide-[rgba(46,68,148,0.10)] bg-white text-sm">
               <Row label="기준소득월액" value={won(result.standardIncome)} muted />
-              <Row label="보험료율" value="9.5%" muted />
+              <Row label="보험료율" value={pctText(RATE)} muted />
               <Row label="직장가입자였다면 본인부담분" value={won(result.employeeShareIfWorkplace)} bold />
             </dl>
           </div>
@@ -59,7 +60,9 @@ export default function NationalPensionPremiumCalc() {
           {result.lowIncomeSupportEligible && (
             <div className="rounded-xl border border-[rgba(46,68,148,0.14)] bg-[#F0F5FF] p-4 text-xs leading-relaxed text-[#2E4494]">
               기준소득월액이 80만원 미만이면 저소득 지역가입자 보험료 지원제도 대상일 수 있습니다.
-              보험료의 50%(2026년 월 최대 {LOW_INCOME_SUPPORT_MAX.toLocaleString("ko-KR")}원)를 국가가 지원하며, 생애 최대 12개월까지 받을 수
+              보험료의 50%
+              {LOW_INCOME_SUPPORT_MAX !== null && `(${RATE_YEAR}년 월 최대 ${LOW_INCOME_SUPPORT_MAX.toLocaleString("ko-KR")}원)`}
+              를 국가가 지원하며, 생애 최대 12개월까지 받을 수
               있습니다. 국민연금공단(1355)에서 자격을 확인해보세요.
             </div>
           )}
@@ -67,8 +70,8 @@ export default function NationalPensionPremiumCalc() {
           <div className="rounded-xl border border-[rgba(46,68,148,0.14)] bg-[rgba(46,68,148,0.03)] p-5 text-xs leading-relaxed text-[#7A8296]">
             <p className="font-semibold text-[#5B6478] mb-2">지역가입자는 왜 더 부담스러울까요</p>
             <p>
-              직장가입자(사업장가입자)는 보험료를 회사와 절반씩(각 4.75%) 나눠 내지만, 지역가입자는
-              9.5% 전액을 본인이 부담합니다. 같은 기준소득월액이라도 지역가입자의 실제 부담은
+              직장가입자(사업장가입자)는 보험료를 회사와 절반씩(각 {pctText(RATE / 2)}) 나눠 내지만, 지역가입자는
+              {pctText(RATE)} 전액을 본인이 부담합니다. 같은 기준소득월액이라도 지역가입자의 실제 부담은
               직장가입자의 2배입니다.
             </p>
             <p className="mt-3">

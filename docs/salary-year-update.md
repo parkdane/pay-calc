@@ -22,6 +22,8 @@
 
 ## 4. 연도별 수당·요율 (별도 확인)
 `data/tax-rates-2026.json`(시간외 감액조정률, 정근수당, 정액급식비, 명절휴가비 등), `data/military-allowances-2026.json`: 2027년 공무원수당 규정 개정분 확인 후 2027 파일로 교체.
+- 이 두 파일의 건강보험·장기요양 요율(`healthRate`, `longTermCareRateOfHealth`, `longTermCare.rateOfHealth`)도 2027 값으로: 건강보험 7.19%(본인 3.595%) 동결, 장기요양 13.90%
+- 공무원·군인 계산기는 봉급표와 요율을 함께 바꾸기 위해 `data/insuranceRates.ts` 자동 전환 대상에서 일부러 뺐다
 
 ## 5. 연도 문구가 박힌 곳 점검
 `grep -rn "2026" app components lib data --include=*.ts --include=*.tsx` 결과 중 봉급·수당 관련 문구(제목·설명·FAQ) 확인.
@@ -33,3 +35,16 @@
 - 빌드 후 `out/salary/*.html`의 1·10·20호봉 금액을 원문과 대조
 - 실수령액·시간외수당 계산기 기본값 결과가 바뀐 봉급으로 나오는지
 - 색인 생성 요청: `/salary/*` 5개, `/calc/overtime-pay`, `/calc/civil-net`, `/calc/teacher-net`, `/calc/military-net`
+
+
+---
+
+# 직장인 4대보험·최저임금 연도 전환 (자동)
+
+`data/insuranceRates.ts`에 연도별 요율을 넣어두면, 빌드 날짜(한국시간)가 그해 1월 1일을 넘는 첫 빌드부터 자동으로 바뀐다. 매일 06시 금리 자동 커밋이 재빌드를 일으키므로 따로 배포할 필요는 없다(그날 자동 커밋이 없으면 아무 커밋이나 push).
+
+- 자동 전환 대상: 직장인 실수령액, 가구 소득, 연봉 순위, 국민연금 지역가입자 보험료 계산기와 홈·계산기 목록 설명문, calcMeta 출처·업데이트일
+- 미리 확인: `BUILD_DATE=2027-01-01 npm run build` 후 `out/calc/worker-net.html` 등 확인
+- 확정 전 값은 넣지 않는다. 2027년 고용보험 근로자 1%(정부안)는 시행령 공포가 확인되면 `employmentWorker: 0.01`로 변경
+- 가이드는 본문이 연도 기준으로 쓰여 있어 2026 요율로 고정돼 있다(`lib/guideExamples.ts`의 `GUIDE_RATE_YEAR`). 1월에 가이드 본문(4대보험, 첫 월급, 지역가입자 보험료 등)과 함께 2027로 올린다
+- 자동 전환 대상이 아닌 것: 출산전후휴가급여(상한액·최저임금 하한, `lib/maternityLeaveCalc.ts`), 실업급여 상·하한(`lib/unemploymentBenefitCalc.ts`, 2027 하한 68,480원이 현행 상한 68,100원보다 높아 시행령 개정 확인 후 반영), 기준 중위소득(`lib/medianIncome.ts`)

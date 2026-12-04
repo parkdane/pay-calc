@@ -5,6 +5,13 @@ export type UpdateEntry = { date: string; items: UpdateItem[] };
 
 export const UPDATES: UpdateEntry[] = [
   {
+    date: "2026-12-04",
+    items: [
+      { text: "2027년 달라지는 월급 공제 가이드 추가: 최저임금, 국민연금·건강보험·장기요양·고용보험 요율을 결정된 것과 정부안으로 나눠 정리하고 월급별 공제액 변화 계산", href: "/guide/2027-changes" },
+      { text: "직장인 실수령액·가구 소득·연봉 순위·국민연금 지역가입자 보험료 계산기가 2027년 1월 1일부터 확정된 2027년 요율로 자동 전환되도록 준비(고용보험은 시행령 공포 후 반영)", href: "/calc/worker-net" },
+    ],
+  },
+  {
     date: "2026-12-03",
     items: [
       { text: "봉급표 5개 페이지에 2027년 봉급표 확정 일정 안내 추가(정부 예산안 평균 3.9% 인상, 공무원보수규정 개정 후 확정되는 대로 반영)", href: "/salary" },

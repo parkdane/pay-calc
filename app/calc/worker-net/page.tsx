@@ -5,13 +5,16 @@ import Faq from "@/components/Faq";
 import FaqJsonLd from "@/components/FaqJsonLd";
 import SourceNote from "@/components/SourceNote";
 import Link from "next/link";
+import { INS, RATE_YEAR, pctText } from "@/data/insuranceRates";
+
+const Y = RATE_YEAR;
 
 export const metadata: Metadata = {
-  title: "연봉 실수령액 계산기 (직장인, 2026년 기준)",
+  title: `연봉 실수령액 계산기 (직장인, ${Y}년 기준)`,
   description:
     "연봉을 입력하면 4대보험과 소득세를 공제한 월 실수령액을 계산하고, 연봉별 실수령 비율을 그래프로 비교합니다.",
   openGraph: {
-    title: "연봉 실수령액 계산기 (직장인, 2026년 기준)",
+    title: `연봉 실수령액 계산기 (직장인, ${Y}년 기준)`,
     description: "연봉을 입력하면 4대보험과 소득세를 공제한 월 실수령액을 계산하고, 연봉별 실수령 비율을 그래프로 비교합니다.",
   },
 };
@@ -19,7 +22,7 @@ export const metadata: Metadata = {
 const FAQ = [
   {
     q: "연봉 5,000만 원 실수령액은 얼마인가요?",
-    a: "부양가족이 없는 경우 월 실수령액은 약 350만 원대입니다. 국민연금 4.75%, 건강보험 3.595%, 장기요양·고용보험과 소득세를 공제한 금액이며, 부양가족이 있으면 소득세가 줄어 조금 더 받습니다.",
+    a: `부양가족이 없는 경우 월 실수령액은 약 350만 원대입니다. 국민연금 ${pctText(INS.pensionWorker)}, 건강보험 ${pctText(INS.healthWorker)}, 장기요양·고용보험과 소득세를 공제한 금액이며, 부양가족이 있으면 소득세가 줄어 조금 더 받습니다.`,
   },
   {
     q: "연봉 9천만 원과 1억 원은 실수령 차이가 왜 얼마 안 나나요?",
@@ -70,9 +73,9 @@ export default function Page() {
       <section className="space-y-3 text-sm leading-relaxed text-[#5B6478]">
         <h2 className="text-xl font-bold text-[#1B2A4A]">계산 방식</h2>
         <p>
-          월 세전 급여(연봉÷12)에서 국민연금(4.75%, 기준소득월액 상한 적용),
-          건강보험(3.595%), 장기요양보험(건강보험료의 13.14%),
-          고용보험(0.9%)을 공제하고, 소득세는 국세청 근로소득 간이세액표의
+          월 세전 급여(연봉÷12)에서 국민연금({pctText(INS.pensionWorker)}, 기준소득월액 상한 적용),
+          건강보험({pctText(INS.healthWorker)}), 장기요양보험(건강보험료의 {pctText(INS.ltcOfHealth)}),
+          고용보험({pctText(INS.employmentWorker)})을 공제하고, 소득세는 국세청 근로소득 간이세액표의
           연환산 산출 방식으로 부양가족 인적공제까지 반영해 계산합니다.
         </p>
         <p>
@@ -89,6 +92,13 @@ export default function Page() {
             육아휴직급여 계산기
           </Link>
           도 참고하세요.
+        </p>
+        <p>
+          2027년 1월부터 국민연금·장기요양보험 공제가 얼마나 늘어나는지는{" "}
+          <Link href="/guide/2027-changes" className="text-[#2E4494] underline">
+            2027년 달라지는 월급 공제
+          </Link>
+          에 월급별로 정리했습니다.
         </p>
       </section>
 

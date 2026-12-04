@@ -4,15 +4,21 @@ import Faq from "@/components/Faq";
 import FaqJsonLd from "@/components/FaqJsonLd";
 import SourceNote from "@/components/SourceNote";
 import Link from "next/link";
+import { RATE } from "@/lib/nationalPensionPremiumCalc";
+import { INSURANCE_BY_YEAR, RATE_YEAR, pctText } from "@/data/insuranceRates";
+
+const Y = RATE_YEAR;
+const P = pctText(RATE);
+const SUPPORT = INSURANCE_BY_YEAR[RATE_YEAR].npSupportMax;
 
 export const metadata: Metadata = {
-  title: "국민연금 지역가입자 보험료 계산기 (2026년 기준)",
+  title: `국민연금 지역가입자 보험료 계산기 (${Y}년 기준)`,
   description:
-    "월 신고소득을 입력하면 2026년 기준(보험료율 9.5%, 상한 659만원·하한 41만원) 국민연금 지역가입자 보험료를 계산합니다. 자영업자·프리랜서 대상입니다.",
+    `월 신고소득을 입력하면 ${Y}년 기준(보험료율 ${P}, 상한 659만원·하한 41만원) 국민연금 지역가입자 보험료를 계산합니다. 자영업자·프리랜서 대상입니다.`,
   openGraph: {
-    title: "국민연금 지역가입자 보험료 계산기 (2026년 기준)",
+    title: `국민연금 지역가입자 보험료 계산기 (${Y}년 기준)`,
     description:
-      "월 신고소득을 입력하면 2026년 기준 국민연금 지역가입자 보험료를 계산합니다. 자영업자·프리랜서 대상입니다.",
+      `월 신고소득을 입력하면 ${Y}년 기준 국민연금 지역가입자 보험료를 계산합니다. 자영업자·프리랜서 대상입니다.`,
   },
 };
 
@@ -23,7 +29,7 @@ const FAQ = [
   },
   {
     q: "지역가입자 보험료는 어떻게 계산되나요?",
-    a: "월 신고소득을 기준소득월액(하한 41만원~상한 659만원)으로 환산한 뒤 9.5%를 곱합니다. 직장가입자는 회사와 절반씩 나눠 내지만, 지역가입자는 이 금액 전액을 본인이 부담합니다.",
+    a: `월 신고소득을 기준소득월액(하한 41만원~상한 659만원)으로 환산한 뒤 ${P}를 곱합니다. 직장가입자는 회사와 절반씩 나눠 내지만, 지역가입자는 이 금액 전액을 본인이 부담합니다.`,
   },
   {
     q: "소득을 어떻게 신고하나요?",
@@ -31,7 +37,7 @@ const FAQ = [
   },
   {
     q: "저소득이면 지원받을 수 있나요?",
-    a: "기준소득월액이 80만원 미만인 저소득 지역가입자는 보험료의 50%(2026년 월 최대 37,950원)를 국가가 지원하는 제도가 있습니다. 2026년부터는 납부를 중단했다가 다시 내는 경우뿐 아니라 소득 기준을 충족하는 지역가입자 전체로 대상이 넓어졌고, 재산·종합소득 요건도 함께 봅니다. 생애 최대 12개월까지 지원되며, 다른 지원제도(실업크레딧, 농어업인 지원 등)와 중복 적용은 제한될 수 있습니다.",
+    a: `기준소득월액이 80만원 미만인 저소득 지역가입자는 보험료의 50%${SUPPORT !== null ? `(${Y}년 월 최대 ${SUPPORT.toLocaleString("ko-KR")}원)` : ""}를 국가가 지원하는 제도가 있습니다. 2026년부터는 납부를 중단했다가 다시 내는 경우뿐 아니라 소득 기준을 충족하는 지역가입자 전체로 대상이 넓어졌고, 재산·종합소득 요건도 함께 봅니다. 생애 최대 12개월까지 지원되며, 다른 지원제도(실업크레딧, 농어업인 지원 등)와 중복 적용은 제한될 수 있습니다.`,
   },
   {
     q: "상한액·하한액은 왜 매년 바뀌나요?",
@@ -47,7 +53,7 @@ export default function Page() {
           국민연금 지역가입자 보험료 계산기
         </h1>
         <p className="text-sm text-[#5B6478]">
-          월 신고소득을 입력하면 2026년 기준 국민연금 지역가입자 보험료를 계산합니다.
+          월 신고소득을 입력하면 {Y}년 기준 국민연금 지역가입자 보험료를 계산합니다.
           자영업자·프리랜서·무직자 등 &apos;지역가입자&apos; 대상입니다.
         </p>
       </header>
@@ -85,6 +91,9 @@ export default function Page() {
       <div className="rounded-xl border border-[rgba(46,68,148,0.14)] bg-[rgba(46,68,148,0.03)] p-4 text-sm">
         <Link href="/guide/national-pension-premium-guide" className="font-medium text-[#2E4494] underline">
           상하한액·저소득 지원제도까지 자세히 보기 →
+        </Link>
+        <Link href="/guide/2027-changes" className="mt-2 block font-medium text-[#2E4494] underline">
+          2027년 보험료율 10% 인상과 달라지는 4대보험 보기 →
         </Link>
       </div>
     </div>

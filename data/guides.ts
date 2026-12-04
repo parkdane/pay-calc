@@ -3,6 +3,7 @@ import { calcNationalPension } from "@/lib/nationalPensionCalc";
 import { calcMaternityLeavePay } from "@/lib/maternityLeaveCalc";
 import { NAEIL_MONTHS } from "@/lib/policySavings";
 import * as GX from "@/lib/guideExamples";
+import { pctText } from "@/data/insuranceRates";
 
 const w = (n: number) => Math.round(n).toLocaleString("ko-KR") + "원";
 const tPay = (h: number) => teacherPay.rows.find((r) => r.hobong === h)!.pay[0] as number;
@@ -32,6 +33,77 @@ export type Guide = {
 };
 
 export const GUIDES: Guide[] = [
+  {
+    slug: "2027-changes",
+    title: "2027년 달라지는 월급 공제: 최저임금 10,700원·국민연금 10%·장기요양 인상",
+    desc: "2027년 1월부터 바뀌는 최저임금과 4대보험 요율을 확정된 것과 아직 정부안인 것으로 나눠 정리하고, 월급별로 공제액이 얼마나 늘어나는지 계산했습니다.",
+    date: "2026-12-04",
+    calcHref: "/calc/worker-net",
+    calcLabel: "내 실수령액 계산하기",
+    relatedHref: "/calc/national-pension-premium",
+    relatedLabel: "지역가입자 국민연금 보험료 계산하기",
+    sections: [
+      {
+        h2: "한눈에 보기: 결정 4개, 정부안 2개",
+        paragraphs: [
+          `2027년 1월부터 근로자 월급에서 빠지는 공제 가운데 국민연금(본인 ${pctText(GX.y27.r26.pensionWorker)} → ${pctText(GX.y27.r27.pensionWorker)})과 장기요양보험(건강보험료의 ${pctText(GX.y27.r26.ltcOfHealth)} → ${pctText(GX.y27.r27.ltcOfHealth)})이 오릅니다. 건강보험료율은 ${pctText(GX.y27.r27.health)}로 동결됐습니다. 고용보험료 인상과 공무원 보수 인상률은 아직 정부안입니다.`,
+        ],
+        table: {
+          minWidth: 0,
+          head: ["항목", "2026 → 2027", "상태"],
+          rows: [
+            ["최저임금", `${GX.y27.r26.minHourlyWage.toLocaleString("ko-KR")}→${GX.y27.r27.minHourlyWage.toLocaleString("ko-KR")}원`, "확정"],
+            ["국민연금", `${pctText(GX.y27.r26.pensionWorker)}→${pctText(GX.y27.r27.pensionWorker)}`, "확정"],
+            ["건강보험", `${pctText(GX.y27.r27.healthWorker)} 유지`, "동결"],
+            ["장기요양", `${pctText(GX.y27.r26.ltcOfHealth)}→${pctText(GX.y27.r27.ltcOfHealth)}`, "의결"],
+            ["고용보험", `${pctText(GX.y27.r26.employmentWorker)}→1%`, "정부안"],
+            ["공무원 보수", "평균 3.9%↑", "정부안"],
+          ],
+          note: "보험료율은 근로자 본인부담, 장기요양은 건강보험료 대비 비율입니다. 근거: 최저임금 고용노동부 고시(2026.8.5), 국민연금 국민연금법(2025년 개정), 건강보험 건강보험정책심의위원회(2026.9.8), 장기요양 장기요양위원회(2026.10.30), 고용보험 고용보험위원회 개편안(2026.9.1, 시행령 개정 전), 공무원 보수 2027년 정부 예산안. 상태는 2026년 12월 4일 기준이며 정부안은 확정되면 반영합니다.",
+        },
+      },
+      {
+        h2: "월급별로 공제액이 얼마나 늘어나나",
+        paragraphs: [
+          `결정된 국민연금·장기요양 인상분만 반영하면, 월급 300만 원인 직장인의 국민연금은 ${GX.won(GX.y27Pension300.a)}에서 ${GX.won(GX.y27Pension300.b)}으로 늘어납니다. 고용보험 정부안(0.9% → 1%)까지 시행되면 월급의 0.1%(월급 300만 원이면 월 3,000원)가 더 빠집니다.`,
+          `국민연금은 기준소득월액 상한(월 ${GX.man(GX.npLimits.upper)})이 있어서, 월급이 아무리 높아도 본인부담은 월 ${GX.won(GX.y27.npMax27)}을 넘지 않습니다(2026년 ${GX.won(GX.y27.npMax26)}). 상한액은 매년 7월에 바뀌므로 2027년 7월 이후 금액은 달라질 수 있습니다.`,
+        ],
+        table: {
+          minWidth: 0,
+          head: ["월급", "2027년 공제", "늘어난 금액"],
+          rows: GX.y27InsuranceRows,
+          note: "근로자 본인부담 국민연금·건강보험·장기요양·고용보험 합계이고, 늘어난 금액은 2026년 요율 대비입니다. 고용보험은 현행 0.9%로 계산했습니다. 월급 전액을 보험료 부과 대상으로 본 계산이며, 비과세 식대 등이 있으면 실제 금액은 조금 적습니다.",
+        },
+      },
+      {
+        h2: "최저임금 10,700원: 월 환산 금액과 실업급여",
+        paragraphs: [
+          `2027년 최저임금은 시간당 ${GX.y27.r27.minHourlyWage.toLocaleString("ko-KR")}원으로 2026년보다 ${GX.y27.minRaisePct.toFixed(1)}% 올랐습니다. 주 40시간 근무자의 월 환산액(주휴수당 포함 209시간)은 ${GX.won(GX.y27.minMonthly27)}으로, 2026년(${GX.won(GX.y27.minMonthly26)})보다 ${GX.won(GX.y27.minMonthly27 - GX.y27.minMonthly26)} 많습니다. 2026년 12월 31일 근무분까지는 기존 금액이 적용됩니다.`,
+          `실업급여(구직급여) 하한액은 최저임금의 80%에 하루 8시간을 곱해 정해지므로 1일 ${GX.won(GX.y27.ueLower26)}에서 ${GX.won(GX.y27.ueLower27)}으로 오릅니다. 그런데 지금 시행령의 상한액은 1일 ${GX.won(GX.y27.ueUpper)}이라 하한액보다 낮아집니다. 정부는 상한액을 하한액에 연동하는 방식과 구직급여를 주 6일 기준으로 지급하는 방식을 함께 추진하고 있지만, 법령 개정 전이라 시행일과 금액이 확정되지 않았습니다.`,
+        ],
+      },
+      {
+        h2: "장기요양보험료는 왜 따로 오르나",
+        paragraphs: [
+          `장기요양보험료는 건강보험료에 일정 비율을 곱해 함께 걷습니다. 건강보험료율은 동결됐지만 이 비율이 ${pctText(GX.y27.r26.ltcOfHealth)}에서 ${pctText(GX.y27.r27.ltcOfHealth)}로 올라, 건강보험료가 월 10만 원이면 장기요양보험료는 ${GX.won(GX.y27.ltcPer100k26)}에서 ${GX.won(GX.y27.ltcPer100k27)}으로 늘어납니다.`,
+          "급여명세서에서 건강보험 금액이 그대로인데 공제 합계가 늘었다면 대부분 국민연금과 장기요양보험 때문입니다.",
+        ],
+      },
+      {
+        h2: "공무원은 봉급표가 확정돼야 계산할 수 있습니다",
+        paragraphs: [
+          "2027년 공무원 보수는 정부 예산안 기준 평균 3.9% 인상입니다. 계급·호봉별 금액은 공무원보수규정이 개정돼야 확정되고, 해마다 연말이나 연초에 공개됩니다. 공무원연금 기여율(9%)은 바뀌지 않습니다.",
+          "확정된 봉급표가 공개되면 일반직·경찰·소방·교원·군인 봉급표와 실수령액 계산기를 바로 2027년 기준으로 바꿉니다.",
+        ],
+      },
+      {
+        h2: "이 사이트 계산기는 언제 바뀌나",
+        paragraphs: [
+          "직장인 연봉 실수령액, 가구 소득, 연봉 순위, 국민연금 지역가입자 보험료 계산기는 2027년 1월 1일부터 위의 결정된 요율로 자동 전환됩니다(2026년 12월 31일까지는 2026년 요율). 고용보험료와 실업급여 상한액은 시행령이 공포되는 대로 반영합니다.",
+        ],
+      },
+    ],
+  },
   {
     slug: "military-net-guide",
     title: "군인 실수령액 2026: 병장 150만 원, 하사 1호봉 2,133,000원",

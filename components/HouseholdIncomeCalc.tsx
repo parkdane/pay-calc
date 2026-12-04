@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { monthlyIncomeTax } from "@/lib/incomeTax";
+import { calcWorkerNet } from "@/lib/workerNet";
 import AdSlot from "@/components/AdSlot";
 import {
   MEDIAN_INCOME_2026,
@@ -14,25 +14,10 @@ import {
 const won = (n: number) => Math.round(n).toLocaleString("ko-KR") + "원";
 const manwon = (n: number) => Math.round(n / 10000).toLocaleString("ko-KR") + "만원";
 
-// 2026 근로자 본인부담 요율 (실수령액 계산기와 동일 로직 재사용)
-// 국민연금 보험료율 9.5%(2025년까지 9%→2026년부터 매년 0.5%p씩 인상, 2033년 13%), 본인부담은 절반인 4.75%
-const PENSION_RATE = 0.0475;
-const PENSION_BASE_MAX = 6590000;
-const HEALTH_RATE = 0.03595;
-const LTC_RATE_OF_HEALTH = 0.1314;
-const EMPLOYMENT_RATE = 0.009;
-
+// 근로자 본인부담 요율·소득세는 실수령액 계산기와 같은 로직(lib/workerNet.ts, 연도별 요율) 재사용
 function estimateMonthlyNet(annualGross: number, dependents: number): number {
   if (annualGross <= 0) return 0;
-  const monthlyGross = annualGross / 12;
-  const pension = Math.min(monthlyGross, PENSION_BASE_MAX) * PENSION_RATE;
-  const health = monthlyGross * HEALTH_RATE;
-  const ltc = health * LTC_RATE_OF_HEALTH;
-  const employment = monthlyGross * EMPLOYMENT_RATE;
-  const incomeTax = monthlyIncomeTax(monthlyGross, pension, dependents);
-  const localTax = Math.floor(incomeTax * 0.1);
-  const totalDeduction = pension + health + ltc + employment + incomeTax + localTax;
-  return monthlyGross - totalDeduction;
+  return calcWorkerNet(annualGross, dependents).net;
 }
 
 

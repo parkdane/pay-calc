@@ -1,7 +1,7 @@
 // 가이드 본문 예시표·수치 (모두 계산 함수와 데이터 파일에서 생성: 데이터가 바뀌면 가이드도 같이 바뀜)
 import { monthsToGoal, formatMonths } from "@/lib/savingsGoal";
 import { topPercentOf, incomePercentileMeta } from "@/lib/incomePercentile";
-import { calcWorkerNet } from "@/lib/workerNet";
+import { calcWorkerNet as calcWorkerNetY } from "@/lib/workerNet";
 import { calcDeposit, calcSavings, savingsEffectiveRate, INTEREST_TAX_RATE } from "@/lib/depositCalc";
 import { MEDIAN_INCOME_2026, AVG_HOUSEHOLD_INCOME } from "@/lib/medianIncome";
 import { calcLeap, calcYouthFuture, SOLDIER, LEAP_MONTHS, YOUTH } from "@/lib/policySavings";
@@ -22,9 +22,17 @@ import {
 import { calcParentalLeave } from "@/lib/parentalLeaveCalc";
 import { calcRetirementPay } from "@/lib/retirementPayCalc";
 import { calcNationalPension, A_VALUE_2026 } from "@/lib/nationalPensionCalc";
-import { calcNationalPensionPremium, RATE as NP_RATE, LOWER_INCOME_LIMIT, UPPER_INCOME_LIMIT } from "@/lib/nationalPensionPremiumCalc";
+import { calcNationalPensionPremium as calcNpPremiumY, LOWER_INCOME_LIMIT, UPPER_INCOME_LIMIT } from "@/lib/nationalPensionPremiumCalc";
+import { INSURANCE_BY_YEAR, MONTHLY_HOURS } from "@/data/insuranceRates";
 import { calcMaternityLeavePay, MIN_HOURLY_WAGE, STANDARD_MONTHLY_HOURS } from "@/lib/maternityLeaveCalc";
 import { leapMonthlyMatch, LEAP_TIERS } from "@/lib/policySavings";
+
+// 가이드 본문은 2026년 기준으로 쓰여 있으므로 예시 계산도 2026년 요율로 고정한다
+// (계산기 페이지는 data/insuranceRates.ts로 새해에 자동 전환되지만, 가이드는 본문과 함께 따로 고친다)
+const GUIDE_RATE_YEAR = 2026 as const;
+const calcWorkerNet = (annual: number, dependents: number) => calcWorkerNetY(annual, dependents, GUIDE_RATE_YEAR);
+const calcNationalPensionPremium = (income: number) => calcNpPremiumY(income, GUIDE_RATE_YEAR);
+const NP_RATE = INSURANCE_BY_YEAR[GUIDE_RATE_YEAR].pension;
 
 export const won = (n: number) => Math.round(n).toLocaleString("ko-KR") + "원";
 export const man = (n: number) => {
@@ -418,3 +426,33 @@ export const npBRows = [1500000, 2500000, A_VALUE_2026, 4500000, 6000000].map((B
 });
 export const npBLow = { B: 1500000, m: np20(1500000) };
 export const npBHigh = { B: 6000000, m: np20(6000000) };
+
+// ── 2027년 달라지는 것(가이드 2027-changes) ──
+// 2026·2027 요율을 나란히 비교하므로 연도를 명시해서 계산한다
+const R26 = INSURANCE_BY_YEAR[2026];
+const R27 = INSURANCE_BY_YEAR[2027];
+const insOnly = (monthly: number, y: 2026 | 2027) =>
+  calcWorkerNetY(monthly * 12, 1, y).deductions.slice(0, 4).reduce((a, x) => a + x.value, 0);
+export const y27 = {
+  r26: R26,
+  r27: R27,
+  minMonthly26: R26.minHourlyWage * MONTHLY_HOURS,
+  minMonthly27: R27.minHourlyWage * MONTHLY_HOURS,
+  minRaisePct: (R27.minHourlyWage / R26.minHourlyWage - 1) * 100,
+  /** 구직급여 하한액 = 최저임금 × 80% × 8시간(고용보험법 제46조) */
+  ueLower27: R27.minHourlyWage * 0.8 * 8,
+  ueLower26: DAILY_LOWER_LIMIT,
+  ueUpper: DAILY_UPPER_LIMIT,
+  /** 국민연금 본인부담 최대(기준소득월액 상한) */
+  npMax26: UPPER_INCOME_LIMIT * R26.pensionWorker,
+  npMax27: UPPER_INCOME_LIMIT * R27.pensionWorker,
+  ltcPer100k26: 100000 * R26.ltcOfHealth,
+  ltcPer100k27: 100000 * R27.ltcOfHealth,
+};
+/** 월급별 근로자 4대보험 본인부담(2026 → 2027 결정분). 고용보험은 정부안 확정 전이라 0.9% 유지 */
+export const y27InsuranceRows = [2500000, 3000000, 4000000, 5000000, 7000000].map((m) => {
+  const a = insOnly(m, 2026);
+  const b = insOnly(m, 2027);
+  return [`${man(m).replace(" 원", "")}`, won(b), `+${won(b - a)}`];
+});
+export const y27Pension300 = { a: 3000000 * R26.pensionWorker, b: 3000000 * R27.pensionWorker };

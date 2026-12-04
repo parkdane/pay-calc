@@ -1,3 +1,4 @@
+import { INSURANCE_BY_YEAR, RATE_YEAR, pctText } from "@/data/insuranceRates";
 // 계산기 목록(계산기 전체 보기 페이지·경로 표시·관련 계산기 링크에서 공통 사용)
 export type CalcItem = { href: string; title: string; desc: string };
 export type CalcGroup = { title: string; desc: string; items: CalcItem[] };
@@ -36,7 +37,7 @@ export const CALC_GROUPS: CalcGroup[] = [
       {
         href: "/calc/national-pension-premium",
         title: "국민연금 지역가입자 보험료 계산기",
-        desc: "자영업자·프리랜서 대상, 2026년 요율 9.5% 반영",
+        desc: `자영업자·프리랜서 대상, ${RATE_YEAR}년 요율 ${pctText(INSURANCE_BY_YEAR[RATE_YEAR].pension)} 반영`,
       },
       {
         href: "/calc/deposit",
