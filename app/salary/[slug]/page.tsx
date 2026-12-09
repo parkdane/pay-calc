@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import SalaryTable from "@/components/SalaryTable";
-import SoldierTable from "@/components/SoldierTable";
+import SalaryTables from "@/components/SalaryTables";
 import AdSlot from "@/components/AdSlot";
 import Faq from "@/components/Faq";
 import FaqJsonLd from "@/components/FaqJsonLd";
@@ -10,7 +9,7 @@ import Link from "next/link";
 import RelatedCalcs from "@/components/RelatedCalcs";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 
-import { civil, military, police, fire, teacher, SALARY_YEAR, NEXT_YEAR_PLAN } from "@/data/salary";
+import { civil, military, police, fire, teacher, SALARY_YEAR, NEXT_YEAR_PLAN, PREV_SALARY } from "@/data/salary";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const DATA: Record<string, any> = { civil, military, police, fire, teacher };
@@ -91,6 +90,13 @@ const RELATED: Record<string, { title: string; hrefs: string[] }> = {
 // 새해 봉급표로 교체해 SALARY_YEAR가 바뀌면 자동으로 사라진다.
 const SHOW_NEXT_YEAR_NOTICE = NEXT_YEAR_PLAN.year === SALARY_YEAR + 1;
 
+// 전년도 표가 있으면 제목에 함께 표시(예: "2027년 일반직 공무원 봉급표·호봉표 (2026년 표 포함)")
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function pageTitle(slug: string, d: any): string {
+  const prev = PREV_SALARY?.[slug];
+  return `${d.year}년 ${d.title} 봉급표·호봉표${prev ? ` (${prev.year}년 표 포함)` : ""}`;
+}
+
 export function generateStaticParams() {
   return Object.keys(DATA).map((slug) => ({ slug }));
 }
@@ -102,11 +108,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const d = DATA[slug as Slug];
+  const title = pageTitle(slug, d);
   return {
-    title: `${d.year}년 ${d.title} 봉급표·호봉표`,
+    title,
     description: snippet(slug, d),
   openGraph: {
-    title: `${d.year}년 ${d.title} 봉급표·호봉표`,
+    title,
     description: snippet(slug, d),
   },
 };
@@ -119,6 +126,7 @@ export default async function SalaryPage({
 }) {
   const { slug } = await params;
   const d = DATA[slug as Slug];
+  const prev = PREV_SALARY?.[slug] ?? null;
   const faqItems = [...d.faq, ...upperFaq(d)];
   const isMilitary = d.type === "military";
   const pensionOcc = PENSION_OCC[slug] ?? "civil";
@@ -185,36 +193,21 @@ export default async function SalaryPage({
       <AdSlot id={`salary-${slug}-top`} />
 
       {/* 군인: 병사 고정급 + 간부 호봉표 / 그 외: 단일 표 */}
-      {isMilitary ? (
-        <div className="space-y-8">
-          <SoldierTable title={d.soldier.title} rows={d.soldier.rows} />
-          {d.officerTables.map(
-            (t: {
-              title: string;
-              columns: string[];
-              rows: { hobong: number; pay: (number | null)[] }[];
-            }) => (
-              <div key={t.title} className="space-y-2">
-                <h3 className="font-semibold text-[#1B2A4A]">{t.title}</h3>
-                <SalaryTable columns={t.columns} rows={t.rows} />
-              </div>
-            )
-          )}
-          {d.generalNote && (
-            <p className="text-sm text-[#7A8296]">· {d.generalNote}</p>
-          )}
-        </div>
-      ) : (
-        <div className="space-y-8">
-          <SalaryTable columns={d.columns} rows={d.rows} />
-          {d.upper && (
-            <div className="space-y-2">
-              <h3 className="font-semibold text-[#1B2A4A]">{d.upper.title}</h3>
-              <SalaryTable columns={d.upper.columns} rows={d.upper.rows} />
-              <p className="text-xs leading-relaxed text-[#8B93A6]">{d.upper.note}</p>
-            </div>
-          )}
-        </div>
+      <SalaryTables d={d} />
+
+      {/* 전년도 봉급표(접기): 새해 봉급표로 교체한 뒤에도 "26년 ○○ 봉급표" 검색 유입을 위해 같은 주소에 남긴다 */}
+      {prev && (
+        <details className="rounded-xl border border-[rgba(46,68,148,0.14)] bg-white p-4">
+          <summary className="cursor-pointer font-semibold text-[#1B2A4A]">
+            {prev.year}년 {prev.title} 봉급표 보기
+          </summary>
+          <div className="mt-4 space-y-3">
+            <p className="text-xs text-[#8B93A6]">
+              {prev.year}년 1~12월 적용 · 출처: {prev.source}
+            </p>
+            <SalaryTables d={prev} />
+          </div>
+        </details>
       )}
 
       {RELATED[slug] && <RelatedCalcs title={RELATED[slug].title} hrefs={RELATED[slug].hrefs} />}
