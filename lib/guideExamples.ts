@@ -449,7 +449,7 @@ export const y27 = {
   ltcPer100k26: 100000 * R26.ltcOfHealth,
   ltcPer100k27: 100000 * R27.ltcOfHealth,
 };
-/** 월급별 근로자 4대보험 본인부담(2026 → 2027 결정분). 고용보험은 정부안 확정 전이라 0.9% 유지 */
+/** 월급별 근로자 4대보험 본인부담(2026 → 2027) */
 export const y27InsuranceRows = [2500000, 3000000, 4000000, 5000000, 7000000].map((m) => {
   const a = insOnly(m, 2026);
   const b = insOnly(m, 2027);

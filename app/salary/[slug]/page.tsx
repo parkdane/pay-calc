@@ -149,9 +149,20 @@ export default async function SalaryPage({
       </header>
       {SHOW_NEXT_YEAR_NOTICE && (
         <p className="rounded-xl bg-[rgba(46,68,148,0.04)] p-3 text-xs leading-relaxed text-[#5B6478]">
-          <b className="text-[#1B2A4A]">{NEXT_YEAR_PLAN.year}년 봉급표는?</b> {NEXT_YEAR_PLAN.basis}에 공무원 보수 평균{" "}
-            {NEXT_YEAR_PLAN.avgRaisePct}% 인상이 반영됐습니다. 호봉별 금액은 공무원보수규정 개정(예년에는 12월 말 국무회의)으로
-            확정되며, 확정되는 대로 이 페이지에 반영합니다. 그 전까지는 {SALARY_YEAR}년 확정 봉급표입니다.
+          <b className="text-[#1B2A4A]">{NEXT_YEAR_PLAN.year}년 봉급표는?</b>{" "}
+          {isMilitary ? (
+            <>
+              {NEXT_YEAR_PLAN.militaryBasis} 평균 {NEXT_YEAR_PLAN.avgRaisePct}% 인상(하사·소위 등 초급간부 기본급은 최대{" "}
+              {NEXT_YEAR_PLAN.militaryJuniorMaxPct}%)이 반영됐습니다. 계급·호봉별 금액은 군인보수법 시행령 개정으로 확정되며,
+              공개되는 대로 이 페이지에 반영합니다.
+            </>
+          ) : (
+            <>
+              {NEXT_YEAR_PLAN.basis} 평균 {NEXT_YEAR_PLAN.avgRaisePct}% 인상이 확정됐습니다(7~9급 상당 1호봉은{" "}
+              {NEXT_YEAR_PLAN.juniorRaisePct}%). 호봉별 금액은 개정 규정이 공포되면 공개되며, 공개되는 대로 이 페이지에 반영합니다.
+            </>
+          )}{" "}
+          그 전까지는 {SALARY_YEAR}년 확정 봉급표입니다.
           </p>
       )}
 
