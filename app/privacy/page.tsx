@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   },
 };
 
-const EFFECTIVE_DATE = "2026-07-20";
+const EFFECTIVE_DATE = "2027-01-01";
 
 export default function PrivacyPage() {
   return (
@@ -33,10 +33,11 @@ export default function PrivacyPage() {
       <section className="space-y-3 text-sm leading-relaxed text-[#5B6478]">
         <h2 className="text-lg font-bold text-[#1B2A4A]">2. 자동 수집되는 정보</h2>
         <p>
-          사이트 운영(Cloudflare)과 광고 서비스 이용 과정에서 아래 정보가 자동으로 수집될 수 있습니다.
+          사이트 운영(Cloudflare), 이용 통계 분석(Google 애널리틱스), 광고 서비스 이용 과정에서 아래 정보가 자동으로 수집될 수 있습니다.
         </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>접속 IP, 접속 기기·브라우저 정보, 방문 일시, 방문 페이지 (호스팅사 표준 로그)</li>
+          <li>방문 페이지, 체류 시간, 유입 경로, 기기·브라우저 종류, 대략적인 지역 등 이용 통계 (Google 애널리틱스, 아래 4번 항목 참고)</li>
           <li>광고 게재 및 맞춤 광고를 위한 쿠키·광고 식별자 (아래 4번 항목 참고)</li>
         </ul>
       </section>
@@ -50,7 +51,13 @@ export default function PrivacyPage() {
       </section>
 
       <section className="space-y-3 text-sm leading-relaxed text-[#5B6478]">
-        <h2 className="text-lg font-bold text-[#1B2A4A]">4. 광고 서비스와 쿠키</h2>
+        <h2 className="text-lg font-bold text-[#1B2A4A]">4. 이용 통계·광고 서비스와 쿠키</h2>
+        <p>
+          이 사이트는 어떤 페이지와 계산기가 많이 쓰이는지 파악해 콘텐츠를 개선하기 위해 Google 태그 관리자(Google
+          Tag Manager)를 통해 Google 애널리틱스(Google Analytics 4)를 사용합니다. Google 애널리틱스는 쿠키를 이용해
+          개인을 식별하지 않는 형태로 방문 통계를 수집하며, 수집된 정보는 Google의 개인정보처리방침에 따라
+          처리됩니다.
+        </p>
         <p>
           이 사이트는 카카오 애드핏(Kakao AdFit) 및 구글 애드센스(Google AdSense) 광고를 게재하며, 두 서비스
           모두 이용자의 관심사에 맞는 광고를 보여주기 위해 쿠키를 사용할 수 있습니다. 구글은 제3자 공급업체로서
@@ -69,6 +76,17 @@ export default function PrivacyPage() {
             </a>
           </li>
           <li>
+            Google 애널리틱스 수집 거부:{" "}
+            <a
+              href="https://tools.google.com/dlpage/gaoptout"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#2E4494] underline underline-offset-2"
+            >
+              Google 애널리틱스 차단 브라우저 부가기능
+            </a>
+          </li>
+          <li>
             브라우저에서 쿠키 차단·삭제 방법은 각 브라우저(Chrome, Safari, Edge 등)의 설정 메뉴에서 확인할 수
             있습니다.
           </li>
@@ -78,7 +96,7 @@ export default function PrivacyPage() {
       <section className="space-y-3 text-sm leading-relaxed text-[#5B6478]">
         <h2 className="text-lg font-bold text-[#1B2A4A]">5. 제3자 제공 및 위탁</h2>
         <p>
-          이 사이트는 수집한 정보를 광고 서비스 제공(카카오 애드핏, 구글 애드센스) 및 호스팅(Cloudflare) 목적
+          이 사이트는 수집한 정보를 이용 통계 분석(Google 애널리틱스), 광고 서비스 제공(카카오 애드핏, 구글 애드센스) 및 호스팅(Cloudflare) 목적
           외에는 제3자에게 제공하지 않습니다. 별도의 회원가입·로그인 기능이 없어 이름, 전화번호, 주민등록번호
           등의 민감한 개인정보는 수집하지 않습니다.
         </p>
