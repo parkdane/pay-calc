@@ -1,10 +1,16 @@
 // 실업급여(구직급여) 계산 로직
 // 근거: 고용보험법 제46조(구직급여일액), 제48조·제50조(수급기간·소정급여일수, 별표1), 제49조(대기기간)
-// 2026년 기준: 1일 상한액 68,100원 / 하한액 66,048원(2026년 최저임금 10,320원×80%×8시간)
+// 하한액: 이직 당시 최저임금 × 80% × 8시간(고용보험법 제46조). 빌드 연도(RATE_YEAR)의 최저임금으로 자동 전환
+//   2026년 10,320원 → 66,048원 / 2027년 10,700원 → 68,480원
+// 상한액: 시행령 제68조 기초일액 상한 113,500원 × 60% = 68,100원(현행 시행령 기준).
+//   2027년 최저임금 연동 개정(2026.12.29 국무회의 의결)은 공포 원문 확인 후 반영
+// 하한액이 상한액보다 높으면 하한액을 지급한다(제46조: 산정액이 하한보다 낮으면 하한액)
 // 소정급여일수는 2019.10.1 이후 이직자 기준(고용보험법 별표1, 2019.8.27 개정)
+import { INS, RATE_YEAR } from "@/data/insuranceRates";
 
+export const BENEFIT_YEAR = RATE_YEAR;
 export const DAILY_UPPER_LIMIT = 68_100;
-export const DAILY_LOWER_LIMIT = 66_048;
+export const DAILY_LOWER_LIMIT = INS.minHourlyWage * 0.8 * 8;
 export const BENEFIT_RATE = 0.6;
 export const WAITING_DAYS = 7; // 대기기간(고용보험법 제49조)
 export const MIN_INSURED_DAYS = 180; // 최소 피보험단위기간(고용보험법 제40조)
@@ -49,7 +55,8 @@ export function calcUnemploymentBenefit(input: UnemploymentBenefitInput): Unempl
   // 이직 전 3개월 임금총액을 91일(3개월 근사 일수)로 나눈 값 — 실제 산정기간은 89~92일로 사람마다 다름
   const dailyWage = (monthlyWage * 3) / 91;
   const rawBenefit = dailyWage * BENEFIT_RATE;
-  const dailyBenefit = Math.min(Math.max(rawBenefit, DAILY_LOWER_LIMIT), DAILY_UPPER_LIMIT);
+  // 상한 적용 후 하한 적용(하한이 상한보다 높은 해에는 하한액)
+  const dailyBenefit = Math.max(Math.min(rawBenefit, DAILY_UPPER_LIMIT), DAILY_LOWER_LIMIT);
 
   const bracket = insuredMonthsToBracket(insuredMonths);
   const prescribedDays = SCHEDULE[ageGroup][bracket];
@@ -60,8 +67,8 @@ export function calcUnemploymentBenefit(input: UnemploymentBenefitInput): Unempl
   return {
     dailyWage,
     dailyBenefit,
-    capApplied: rawBenefit > DAILY_UPPER_LIMIT,
-    floorApplied: rawBenefit < DAILY_LOWER_LIMIT,
+    capApplied: rawBenefit > DAILY_UPPER_LIMIT && dailyBenefit === DAILY_UPPER_LIMIT,
+    floorApplied: rawBenefit < DAILY_LOWER_LIMIT || (rawBenefit > DAILY_UPPER_LIMIT && dailyBenefit === DAILY_LOWER_LIMIT),
     prescribedDays,
     totalBenefit,
     insuredEligible,

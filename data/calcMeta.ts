@@ -75,8 +75,8 @@ export const CALC_META: Record<string, CalcMeta> = {
     updated: "2026-10-27",
   },
   "unemployment-benefit": {
-    sources: ["고용보험법 제40조·제46조·제49조·제50조, 별표1(소정급여일수)", "2026년 구직급여 상·하한액"],
-    updated: "2026-10-16",
+    sources: ["고용보험법 제40조·제46조·제49조·제50조, 별표1(소정급여일수)", `${RATE_YEAR}년 최저임금 기준 구직급여 하한액, 고용보험법 시행령 제68조(상한액)`],
+    updated: rateUpdated("2026-10-16"),
   },
   "worker-net": { sources: [INSURANCE, TAX_TABLE], updated: rateUpdated("2026-12-04") },
   "youth-compare": {

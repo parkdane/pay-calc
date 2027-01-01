@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import MoneyInput from "@/components/MoneyInput";
 import AdSlot from "@/components/AdSlot";
-import { calcUnemploymentBenefit, type AgeGroup } from "@/lib/unemploymentBenefitCalc";
+import { calcUnemploymentBenefit, BENEFIT_YEAR, DAILY_LOWER_LIMIT, DAILY_UPPER_LIMIT, type AgeGroup } from "@/lib/unemploymentBenefitCalc";
 
 const won = (n: number) => Math.round(n).toLocaleString("ko-KR") + "원";
 
@@ -97,12 +97,12 @@ export default function UnemploymentBenefitCalc() {
             )}
             {result.capApplied && (
               <div className="border-t border-[rgba(46,68,148,0.10)] bg-[#F0F5FF] px-5 py-3 text-xs leading-relaxed text-[#2E4494]">
-                산정된 금액이 상한액을 넘어 1일 상한액(68,100원) 기준으로 계산했습니다.
+                산정된 금액이 상한액을 넘어 1일 상한액({won(DAILY_UPPER_LIMIT)}) 기준으로 계산했습니다.
               </div>
             )}
             {result.floorApplied && (
               <div className="border-t border-[rgba(46,68,148,0.10)] bg-[#F0F5FF] px-5 py-3 text-xs leading-relaxed text-[#2E4494]">
-                산정된 금액이 하한액보다 낮아 1일 하한액(66,048원) 기준으로 계산했습니다.
+                {DAILY_LOWER_LIMIT > DAILY_UPPER_LIMIT ? "하한액이 상한액보다 높은 해라" : "산정된 금액이 하한액보다 낮아"} 1일 하한액({won(DAILY_LOWER_LIMIT)}) 기준으로 계산했습니다.
               </div>
             )}
 
@@ -114,14 +114,17 @@ export default function UnemploymentBenefitCalc() {
           </div>
 
           <div className="rounded-xl border border-[rgba(46,68,148,0.14)] bg-[rgba(46,68,148,0.03)] p-5 text-xs leading-relaxed text-[#7A8296]">
-            <p className="font-semibold text-[#5B6478] mb-2">소정급여일수 (2026년 기준, 고용보험법 별표1)</p>
+            <p className="font-semibold text-[#5B6478] mb-2">소정급여일수 (고용보험법 별표1)</p>
             <ul className="space-y-1">
               <li>· 50세 미만: 가입 1년미만 120일 / 1~3년 150일 / 3~5년 180일 / 5~10년 210일 / 10년이상 240일</li>
               <li>· 50세 이상·장애인: 120일 / 180일 / 210일 / 240일 / 270일</li>
             </ul>
             <p className="mt-3">
-              1일 상한액 68,100원, 하한액 66,048원(2026년 최저임금 기준)입니다. 실업 신고 후
-              7일간은 대기기간이라 지급되지 않습니다.
+              {BENEFIT_YEAR}년 1월 1일 이후 이직 기준 1일 하한액 {won(DAILY_LOWER_LIMIT)}({BENEFIT_YEAR}년 최저임금의 80% × 8시간),
+              상한액 {won(DAILY_UPPER_LIMIT)}(현행 시행령)입니다.
+              {DAILY_LOWER_LIMIT > DAILY_UPPER_LIMIT &&
+                " 하한액이 상한액보다 높아 하루 8시간 근로자는 하한액을 받습니다. 상한액을 최저임금에 연동하는 시행령 개정은 공포 원문을 확인한 뒤 반영합니다."}{" "}
+              실업 신고 후 7일간은 대기기간이라 지급되지 않습니다.
             </p>
           </div>
         </div>

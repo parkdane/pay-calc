@@ -27,12 +27,13 @@ import { INSURANCE_BY_YEAR, MONTHLY_HOURS } from "@/data/insuranceRates";
 import { calcMaternityLeavePay, MIN_HOURLY_WAGE, STANDARD_MONTHLY_HOURS } from "@/lib/maternityLeaveCalc";
 import { leapMonthlyMatch, LEAP_TIERS } from "@/lib/policySavings";
 
-// 가이드 본문은 2026년 기준으로 쓰여 있으므로 예시 계산도 2026년 요율로 고정한다
+// 가이드 본문 기준 연도. 예시 계산도 이 연도 요율로 고정한다
 // (계산기 페이지는 data/insuranceRates.ts로 새해에 자동 전환되지만, 가이드는 본문과 함께 따로 고친다)
-const GUIDE_RATE_YEAR = 2026 as const;
+export const GUIDE_RATE_YEAR = 2027 as const;
+/** 가이드 본문에 쓰는 근로자 요율(GUIDE_RATE_YEAR 기준) */
+export const gr = INSURANCE_BY_YEAR[GUIDE_RATE_YEAR];
 const calcWorkerNet = (annual: number, dependents: number) => calcWorkerNetY(annual, dependents, GUIDE_RATE_YEAR);
 const calcNationalPensionPremium = (income: number) => calcNpPremiumY(income, GUIDE_RATE_YEAR);
-const NP_RATE = INSURANCE_BY_YEAR[GUIDE_RATE_YEAR].pension;
 
 export const won = (n: number) => Math.round(n).toLocaleString("ko-KR") + "원";
 export const man = (n: number) => {
@@ -275,12 +276,17 @@ const MONTH_DAYS = 91; // 계산기와 같은 3개월 근사 일수
 const lowerMonthly = (DAILY_LOWER_LIMIT / BENEFIT_RATE) * (MONTH_DAYS / 3);
 const upperMonthly = (DAILY_UPPER_LIMIT / BENEFIT_RATE) * (MONTH_DAYS / 3);
 export const ubThreshold = { lowerMonthly, upperMonthly, lower: DAILY_LOWER_LIMIT, upper: DAILY_UPPER_LIMIT };
+/** 하한액이 상한액보다 높은 해(2027년 현행 시행령 기준): 하루 8시간 근로자는 모두 하한액 */
+export const ubInverted = DAILY_LOWER_LIMIT > DAILY_UPPER_LIMIT;
+export const ubYear = GUIDE_RATE_YEAR;
 const UB_LABELS = ["1년 미만", "1~3년", "3~5년", "5~10년", "10년 이상"];
 export const ubScheduleRows = UB_LABELS.map((l, i) => [
   l,
   `${UB_SCHEDULE.under50[i]}일`,
   `${UB_SCHEDULE.over50OrDisabled[i]}일`,
-  `${won(DAILY_LOWER_LIMIT * UB_SCHEDULE.under50[i])} ~ ${won(DAILY_UPPER_LIMIT * UB_SCHEDULE.under50[i])}`,
+  ubInverted
+    ? won(DAILY_LOWER_LIMIT * UB_SCHEDULE.under50[i])
+    : `${won(DAILY_LOWER_LIMIT * UB_SCHEDULE.under50[i])} ~ ${won(DAILY_UPPER_LIMIT * UB_SCHEDULE.under50[i])}`,
 ]);
 export const ubExample = calcUnemploymentBenefit({ monthlyWageManwon: 250, ageGroup: "under50", insuredMonths: 48 });
 
@@ -362,7 +368,10 @@ export const npPremiumRows = [LOWER_INCOME_LIMIT, 1000000, 2000000, 3000000, 500
   const r = calcNationalPensionPremium(inc);
   return [man(inc), won(r.premium), won(r.employeeShareIfWorkplace), won(r.premium * 12)];
 });
-const NP_SCHEDULE = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033].map((y, i) => ({ y, rate: NP_RATE + 0.005 * i }));
+// 국민연금법(2025 개정): 2026년 9.5%부터 매년 0.5%p 인상 → 2033년 13%. 가이드 기준 연도부터 표시
+const NP_SCHEDULE = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033]
+  .map((y, i) => ({ y, rate: INSURANCE_BY_YEAR[2026].pension + 0.005 * i }))
+  .filter(({ y }) => y >= GUIDE_RATE_YEAR);
 export const npScheduleRows = NP_SCHEDULE.map(({ y, rate }) => [
   `${y}년`,
   `${(rate * 100).toFixed(1)}%`,
@@ -441,7 +450,7 @@ export const y27 = {
   minRaisePct: (R27.minHourlyWage / R26.minHourlyWage - 1) * 100,
   /** 구직급여 하한액 = 최저임금 × 80% × 8시간(고용보험법 제46조) */
   ueLower27: R27.minHourlyWage * 0.8 * 8,
-  ueLower26: DAILY_LOWER_LIMIT,
+  ueLower26: R26.minHourlyWage * 0.8 * 8,
   ueUpper: DAILY_UPPER_LIMIT,
   /** 국민연금 본인부담 최대(기준소득월액 상한) */
   npMax26: UPPER_INCOME_LIMIT * R26.pensionWorker,

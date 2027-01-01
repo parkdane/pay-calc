@@ -5,6 +5,13 @@ export type UpdateEntry = { date: string; items: UpdateItem[] };
 
 export const UPDATES: UpdateEntry[] = [
   {
+    date: "2027-01-01",
+    items: [
+      { text: "4대보험·첫 월급·국민연금 지역가입자 가이드를 2027년 요율(국민연금 5%, 장기요양 건강보험료의 13.9%, 고용보험 1%)로 전환", href: "/guide/four-insurance-explained" },
+      { text: "실업급여 계산기·가이드를 2027년 이직 기준으로 전환: 하한액 68,480원(최저임금 10,700원 × 80% × 8시간). 하한액이 현행 상한액(68,100원)보다 높아 하한액 지급. 상한액 최저임금 연동 개정은 공포 원문 확인 후 반영", href: "/calc/unemployment-benefit" },
+    ],
+  },
+  {
     date: "2026-12-31",
     items: [
       { text: "2027년 고용보험료 근로자 부담 1% 반영(2026.12.29 시행령 개정 의결, 2027.1.1 시행). 직장인 실수령액 등 계산기가 1월 1일부터 국민연금 5%·장기요양 13.90%와 함께 적용", href: "/calc/worker-net" },

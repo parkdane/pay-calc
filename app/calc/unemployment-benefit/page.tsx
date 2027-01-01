@@ -4,22 +4,24 @@ import Faq from "@/components/Faq";
 import FaqJsonLd from "@/components/FaqJsonLd";
 import SourceNote from "@/components/SourceNote";
 import Link from "next/link";
+import { BENEFIT_YEAR, DAILY_LOWER_LIMIT, DAILY_UPPER_LIMIT } from "@/lib/unemploymentBenefitCalc";
+
+const Y = BENEFIT_YEAR;
+const won = (n: number) => `${Math.round(n).toLocaleString("ko-KR")}원`;
 
 export const metadata: Metadata = {
-  title: "실업급여(구직급여) 계산기 (2026년 기준)",
-  description:
-    "이직 전 급여, 연령, 고용보험 가입기간을 입력하면 2026년 기준 실업급여(구직급여) 예상 수급액을 계산합니다. 소정급여일수(120~270일)와 상하한액을 반영합니다.",
+  title: `실업급여(구직급여) 계산기 (${Y}년 기준)`,
+  description: `이직 전 급여, 연령, 고용보험 가입기간을 입력하면 ${Y}년 기준 실업급여(구직급여) 예상 수급액을 계산합니다. 소정급여일수(120~270일)와 상하한액을 반영합니다.`,
   openGraph: {
-    title: "실업급여(구직급여) 계산기 (2026년 기준)",
-    description:
-      "이직 전 급여, 연령, 고용보험 가입기간을 입력하면 2026년 기준 실업급여(구직급여) 예상 수급액을 계산합니다.",
+    title: `실업급여(구직급여) 계산기 (${Y}년 기준)`,
+    description: `이직 전 급여, 연령, 고용보험 가입기간을 입력하면 ${Y}년 기준 실업급여(구직급여) 예상 수급액을 계산합니다.`,
   },
 };
 
 const FAQ = [
   {
     q: "실업급여는 어떻게 계산되나요?",
-    a: "1일 구직급여일액(이직 전 평균임금의 60%, 2026년 기준 상한 68,100원·하한 66,048원)에 소정급여일수를 곱해서 계산합니다. 소정급여일수는 이직 당시 연령과 고용보험 가입기간에 따라 120일에서 270일까지 정해집니다.",
+    a: `1일 구직급여일액(이직 전 평균임금의 60%, ${Y}년 이직 기준 하한 ${won(DAILY_LOWER_LIMIT)}·상한 ${won(DAILY_UPPER_LIMIT)}${DAILY_LOWER_LIMIT > DAILY_UPPER_LIMIT ? ", 하한이 상한보다 높으면 하한액 지급" : ""})에 소정급여일수를 곱해서 계산합니다. 소정급여일수는 이직 당시 연령과 고용보험 가입기간에 따라 120일에서 270일까지 정해집니다.`,
   },
   {
     q: "소정급여일수는 어떻게 정해지나요?",
@@ -47,7 +49,7 @@ export default function Page() {
           실업급여(구직급여) 계산기
         </h1>
         <p className="text-sm text-[#5B6478]">
-          이직 전 급여, 연령, 고용보험 가입기간을 입력하면 2026년 기준 실업급여 예상 수급액을
+          이직 전 급여, 연령, 고용보험 가입기간을 입력하면 {Y}년 기준 실업급여 예상 수급액을
           계산합니다.
         </p>
       </header>
