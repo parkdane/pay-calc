@@ -1,11 +1,12 @@
 import { teacher as teacherPay, military as militaryPay } from "@/data/salary";
 import { calcNationalPension } from "@/lib/nationalPensionCalc";
-import { calcMaternityLeavePay } from "@/lib/maternityLeaveCalc";
+import { calcMaternityLeavePay, MATERNITY_YEAR, MONTHLY_CAP as MATERNITY_CAP, MIN_HOURLY_WAGE as MATERNITY_MIN_WAGE } from "@/lib/maternityLeaveCalc";
 import { NAEIL_MONTHS } from "@/lib/policySavings";
 import * as GX from "@/lib/guideExamples";
 import { pctText } from "@/data/insuranceRates";
 
 const w = (n: number) => Math.round(n).toLocaleString("ko-KR") + "원";
+const manw = (n: number) => `${(n / 10000).toLocaleString("ko-KR")}만 원`;
 const tPay = (h: number) => teacherPay.rows.find((r) => r.hobong === h)!.pay[0] as number;
 const T_FIXED = 250000 + 160000; // 교직수당 + 정액급식비 (CivilNetCalc와 동일)
 const mil1 = (tableIdx: number, col: number) => militaryPay.officerTables[tableIdx].rows[0].pay[col] as number;
@@ -79,7 +80,7 @@ export const GUIDES: Guide[] = [
         h2: "최저임금 10,700원: 월 환산 금액과 실업급여",
         paragraphs: [
           `2027년 최저임금은 시간당 ${GX.y27.r27.minHourlyWage.toLocaleString("ko-KR")}원으로 2026년보다 ${GX.y27.minRaisePct.toFixed(1)}% 올랐습니다. 주 40시간 근무자의 월 환산액(주휴수당 포함 209시간)은 ${GX.won(GX.y27.minMonthly27)}으로, 2026년(${GX.won(GX.y27.minMonthly26)})보다 ${GX.won(GX.y27.minMonthly27 - GX.y27.minMonthly26)} 많습니다. 2026년 12월 31일 근무분까지는 기존 금액이 적용됩니다.`,
-          `실업급여(구직급여) 하한액은 최저임금의 80%에 하루 8시간을 곱해 정해지므로 1일 ${GX.won(GX.y27.ueLower26)}에서 ${GX.won(GX.y27.ueLower27)}으로 오릅니다. 그런데 지금 시행령의 상한액은 1일 ${GX.won(GX.y27.ueUpper)}이라 하한액보다 낮아집니다. 정부는 상한액을 최저임금에 연동하는 시행령 개정안을 2026년 12월 29일 국무회의에서 의결했지만, 공포 원문을 확인하기 전이라 이 사이트는 현행 상한액으로 계산합니다(하한액이 더 높으면 하한액 지급). 구직급여를 주 6일 기준으로 지급하는 방식은 법률 개정이 필요해 아직 확정되지 않았습니다.`,
+          `실업급여(구직급여) 하한액은 최저임금의 80%에 하루 8시간을 곱해 정해지므로 1일 ${GX.won(GX.y27.ueLower26)}에서 ${GX.won(GX.y27.ueLower27)}으로 오릅니다. 기존 상한액(1일 ${GX.won(GX.y27.ueUpper26)})보다 높아지는 역전을 막기 위해 정부는 상한액을 최저임금에 연동하도록 고용보험법 시행령 제68조를 개정했고(2026년 12월 31일 공포, 2027년 1월 1일 시행), 2027년 이직자의 상한액은 1일 ${GX.won(GX.y27.ueUpper27)}입니다. 구직급여를 주 6일 기준으로 지급하는 방식은 법률 개정이 필요해 아직 확정되지 않았습니다.`,
         ],
       },
       {
@@ -1258,10 +1259,10 @@ export const GUIDES: Guide[] = [
       {
         h2: "지급액은 평균임금의 60%, 상하한액이 있습니다",
         paragraphs: [
-          `1일 구직급여일액은 이직 전 평균임금의 60%로 계산됩니다. 다만 무한정 계산되는 게 아니라 상한액과 하한액이 있습니다. 하한액은 이직 당시 최저임금의 80%에 1일 소정근로시간 8시간을 곱해서 정해져, ${GX.ubYear}년 1월 1일 이후 이직하면 ${GX.won(GX.ubThreshold.lower)}(시간당 ${GX.gr.minHourlyWage.toLocaleString("ko-KR")}원 기준)입니다. 2026년에 이직했다면 ${GX.won(GX.y27.ueLower26)}입니다. 상한액은 고용보험법 시행령이 정하며 현행 ${GX.won(GX.ubThreshold.upper)}입니다.`,
+          `1일 구직급여일액은 이직 전 평균임금의 60%로 계산됩니다. 다만 무한정 계산되는 게 아니라 상한액과 하한액이 있습니다. 하한액은 이직 당시 최저임금의 80%에 1일 소정근로시간 8시간을 곱해서 정해져, ${GX.ubYear}년 1월 1일 이후 이직하면 ${GX.won(GX.ubThreshold.lower)}(시간당 ${GX.gr.minHourlyWage.toLocaleString("ko-KR")}원 기준)입니다. 2026년에 이직했다면 ${GX.won(GX.y27.ueLower26)}입니다. 상한액은 ${GX.won(GX.ubThreshold.upper)}입니다.`,
           GX.ubInverted
-            ? `${GX.ubYear}년에는 최저임금 인상으로 하한액(${GX.won(GX.ubThreshold.lower)})이 현행 상한액(${GX.won(GX.ubThreshold.upper)})보다 높아집니다. 이 경우 하한액을 지급하므로, 하루 8시간 근로자는 월급과 관계없이 1일 ${GX.won(GX.ubThreshold.lower)}을 받습니다. 정부는 상한액을 최저임금에 연동하는 시행령 개정을 추진했고(2026년 12월 29일 국무회의 의결), 공포된 원문을 확인하면 반영합니다.`
-            : "2026년은 상한액이 2019년 이후 처음으로 오른 해입니다. 최저임금이 계속 오르면서 하한액이 상한액을 넘어서는 역전 현상이 생길 뻔했고, 이를 막기 위해 정부가 상한액을 66,000원에서 68,100원으로 올렸습니다.",
+            ? `${GX.ubYear}년에는 하한액(${GX.won(GX.ubThreshold.lower)})이 상한액(${GX.won(GX.ubThreshold.upper)})보다 높아, 하루 8시간 근로자는 월급과 관계없이 1일 ${GX.won(GX.ubThreshold.lower)}을 받습니다.`
+            : `2027년부터 상한액은 정해진 금액이 아니라 최저임금에 연동됩니다(고용보험법 시행령 제68조, 2026년 12월 31일 개정). 이직일 최저임금 × 8시간 × 1.374의 60%로, 2027년 이직자는 1일 ${GX.won(GX.y27.ueUpper27)}입니다. 2026년 이직자는 기존 기준인 ${GX.won(GX.y27.ueUpper26)}입니다. 최저임금이 오를 때마다 하한액이 상한액을 넘어서는 역전을 막기 위해 바뀐 것으로, 하한액과 상한액의 차이는 약 3%로 유지됩니다.`,
         ],
       },
       {
@@ -1288,7 +1289,7 @@ export const GUIDES: Guide[] = [
         paragraphs: [
           GX.ubInverted
             ? `${GX.ubYear}년 이직자는 하한액이 상한액보다 높아, 하루 8시간 근로자라면 월급과 관계없이 1일 ${GX.won(GX.ubThreshold.lower)}을 받습니다(하루 소정근로시간이 짧으면 하한액도 그만큼 낮아집니다).`
-            : `구직급여일액은 평균임금의 60%이지만 하한(${GX.won(GX.ubThreshold.lower)})과 상한(${GX.won(GX.ubThreshold.upper)})의 간격이 좁습니다. 이직 전 3개월 평균 월급이 약 ${GX.man(GX.ubThreshold.lowerMonthly)} 이하면 하한액을, 약 ${GX.man(GX.ubThreshold.upperMonthly)} 이상이면 상한액을 받습니다. 그 사이 구간은 월급 차이가 약 ${GX.man(GX.ubThreshold.upperMonthly - GX.ubThreshold.lowerMonthly)}뿐이라, 사실상 월급과 관계없이 하루 6만 6천~6만 8천 원 정도를 받는다고 보면 됩니다.`,
+            : `구직급여일액은 평균임금의 60%이지만 하한(${GX.won(GX.ubThreshold.lower)})과 상한(${GX.won(GX.ubThreshold.upper)})의 간격이 좁습니다. 이직 전 3개월 평균 월급이 약 ${GX.man(GX.ubThreshold.lowerMonthly)} 이하면 하한액을, 약 ${GX.man(GX.ubThreshold.upperMonthly)} 이상이면 상한액을 받습니다. 그 사이 구간은 월급 차이가 약 ${GX.man(GX.ubThreshold.upperMonthly - GX.ubThreshold.lowerMonthly)}뿐이라, 사실상 월급과 관계없이 하루 ${GX.won(GX.ubThreshold.lower)}~${GX.won(GX.ubThreshold.upper)}를 받는다고 보면 됩니다.`,
           `그래서 실제 총액을 가르는 것은 소정급여일수입니다. 예를 들어 월 250만 원, 50세 미만, 가입기간 4년이면 1일 ${GX.won(GX.ubExample.dailyBenefit)} × ${GX.ubExample.prescribedDays}일 = ${GX.won(GX.ubExample.totalBenefit)}입니다.`,
         ],
         table: { head: ["가입기간", "50세 미만", "50세 이상·장애인", GX.ubInverted ? "50세 미만 총액" : "50세 미만 총액(하한~상한)"], rows: GX.ubScheduleRows, minWidth: 560, note: "평균 월급은 3개월을 91일로 근사해 계산했습니다. 실제 산정기간 일수(89~92일)에 따라 조금 달라집니다." },
@@ -1298,10 +1299,10 @@ export const GUIDES: Guide[] = [
 
   {
     slug: "maternity-leave-guide",
-    title: "출산전후휴가급여 2026: 90일 상한 660만 원, 회사 규모별 지급 주체",
-    desc: "출산전후휴가급여는 회사가 우선지원대상기업인지 대규모기업인지에 따라 지급 주체와 상한 적용 범위가 달라집니다. 90일 총액 660만원 상한과 최저임금 하한 규칙까지 정리했습니다.",
+    title: `출산전후휴가급여 ${MATERNITY_YEAR}: 90일 상한 ${manw(MATERNITY_CAP * 3)}, 회사 규모별 지급 주체`,
+    desc: `출산전후휴가급여는 회사가 우선지원대상기업인지 대규모기업인지에 따라 지급 주체와 상한 적용 범위가 달라집니다. 90일 총액 ${manw(MATERNITY_CAP * 3)} 상한과 최저임금 하한 규칙까지 정리했습니다.`,
     date: "2026-08-27",
-    updated: "2026-10-28",
+    updated: "2027-01-01",
     calcHref: "/calc/maternity-leave",
     calcLabel: "내 출산전후휴가급여 계산하기",
     sections: [
@@ -1313,15 +1314,15 @@ export const GUIDES: Guide[] = [
         ],
       },
       {
-        h2: "상한액은 90일 총액 660만원입니다",
+        h2: `상한액은 90일 총액 ${manw(MATERNITY_CAP * 3)}입니다`,
         paragraphs: [
-          `고용보험이 지급하는 금액에는 상한액이 있습니다. 2026년 기준 월 220만원이며, 90일 전체로 보면 660만원(다태아 120일은 880만원)입니다. 다만 최초 60일(다태아 75일)은 유급휴가라 고용보험이 지급한 금액은 그 한도에서 회사가 지급한 것으로 보고(남녀고용평등법 제18조 제2항), 모자라는 부분은 회사가 지급합니다. 그래서 통상임금이 상한보다 높아도 상한의 영향을 받는 구간은 마지막 30일(다태아 45일)뿐입니다. 예를 들어 월 통상임금 300만원이면 최초 60일 ${w(mat300.dailyOrdinary * mat300.paidDays)}과 마지막 30일 ${w(mat300.dailyGovAmount * mat300.restDays)}을 합쳐 ${w(mat300.totalAmount)}을 받습니다.`,
+          `고용보험이 지급하는 금액에는 상한액이 있습니다. ${MATERNITY_YEAR}년 기준 월(30일) ${manw(MATERNITY_CAP)}이며, 90일 전체로 보면 ${manw(MATERNITY_CAP * 3)}(다태아 120일은 ${manw(MATERNITY_CAP * 4)})입니다(2026년은 월 220만원). 휴가 도중 해가 바뀌면 1월 1일부터 새 상한액으로 나눠 계산합니다. 다만 최초 60일(다태아 75일)은 유급휴가라 고용보험이 지급한 금액은 그 한도에서 회사가 지급한 것으로 보고(남녀고용평등법 제18조 제2항), 모자라는 부분은 회사가 지급합니다. 그래서 통상임금이 상한보다 높아도 상한의 영향을 받는 구간은 마지막 30일(다태아 45일)뿐입니다. 예를 들어 월 통상임금 300만원이면 최초 60일 ${w(mat300.dailyOrdinary * mat300.paidDays)}과 마지막 30일 ${w(mat300.dailyGovAmount * mat300.restDays)}을 합쳐 ${w(mat300.totalAmount)}을 받습니다.`,
         ],
       },
       {
         h2: "하한액은 최저임금 기준으로 정해집니다",
         paragraphs: [
-          "시간급 통상임금이 시간급 최저임금(2026년 10,320원)보다 낮으면, 실제 통상임금이 아니라 최저임금을 기준으로 급여를 계산합니다. 이는 정액으로 얼마를 더 주는 방식이 아니라, 계산에 쓰이는 시급 자체를 최저임금으로 바꿔 재산정하는 방식입니다. 그 결과 통상임금이 낮은 근로자일수록 실제 통상임금 기준보다 더 많은 급여를 받게 됩니다.",
+          `시간급 통상임금이 시간급 최저임금(${MATERNITY_YEAR}년 ${MATERNITY_MIN_WAGE.toLocaleString("ko-KR")}원)보다 낮으면, 실제 통상임금이 아니라 최저임금을 기준으로 급여를 계산합니다. 이는 정액으로 얼마를 더 주는 방식이 아니라, 계산에 쓰이는 시급 자체를 최저임금으로 바꿔 재산정하는 방식입니다. 그 결과 통상임금이 낮은 근로자일수록 실제 통상임금 기준보다 더 많은 급여를 받게 됩니다.`,
         ],
       },
       {
@@ -1333,7 +1334,7 @@ export const GUIDES: Guide[] = [
       {
         h2: "최저임금 하한이 적용되는 예시",
         paragraphs: [
-          `2026년 최저임금을 월로 환산하면 ${GX.won(GX.maternityFloor)}(시급 10,320원 × 209시간)입니다. 월 통상임금이 이보다 낮으면 급여는 최저임금 기준으로 계산되어, 실제 3개월 치 임금보다 많이 받게 됩니다. 아래는 우선지원대상기업, 단태아 90일 기준입니다.`,
+          `${MATERNITY_YEAR}년 최저임금을 월로 환산하면 ${GX.won(GX.maternityFloor)}(시급 ${MATERNITY_MIN_WAGE.toLocaleString("ko-KR")}원 × 209시간)입니다. 월 통상임금이 이보다 낮으면 급여는 최저임금 기준으로 계산되어, 실제 3개월 치 임금보다 많이 받게 됩니다. 아래는 우선지원대상기업, 단태아 90일 기준입니다.`,
         ],
         table: { head: ["월 통상임금", "실제 3개월 임금", "출산전후휴가 수령액", "계산 기준"], rows: GX.maternityFloorRows, minWidth: 520 },
       },

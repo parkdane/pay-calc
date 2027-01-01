@@ -18,6 +18,8 @@ import {
   DAILY_UPPER_LIMIT,
   BENEFIT_RATE,
   calcUnemploymentBenefit,
+  lowerLimitFor,
+  upperLimitFor,
 } from "@/lib/unemploymentBenefitCalc";
 import { calcParentalLeave } from "@/lib/parentalLeaveCalc";
 import { calcRetirementPay } from "@/lib/retirementPayCalc";
@@ -449,9 +451,10 @@ export const y27 = {
   minMonthly27: R27.minHourlyWage * MONTHLY_HOURS,
   minRaisePct: (R27.minHourlyWage / R26.minHourlyWage - 1) * 100,
   /** 구직급여 하한액 = 최저임금 × 80% × 8시간(고용보험법 제46조) */
-  ueLower27: R27.minHourlyWage * 0.8 * 8,
-  ueLower26: R26.minHourlyWage * 0.8 * 8,
-  ueUpper: DAILY_UPPER_LIMIT,
+  ueLower27: lowerLimitFor(2027),
+  ueLower26: lowerLimitFor(2026),
+  ueUpper26: upperLimitFor(2026),
+  ueUpper27: upperLimitFor(2027),
   /** 국민연금 본인부담 최대(기준소득월액 상한) */
   npMax26: UPPER_INCOME_LIMIT * R26.pensionWorker,
   npMax27: UPPER_INCOME_LIMIT * R27.pensionWorker,

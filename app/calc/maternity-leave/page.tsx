@@ -7,19 +7,18 @@ import SimpleTable from "@/components/SimpleTable";
 import Link from "next/link";
 import {
   calcMaternityLeavePay,
+  MATERNITY_YEAR,
   MONTHLY_CAP,
   MIN_HOURLY_WAGE,
   STANDARD_MONTHLY_HOURS,
 } from "@/lib/maternityLeaveCalc";
 
 export const metadata: Metadata = {
-  title: "출산전후휴가급여 계산기 (2026년 기준)",
-  description:
-    "월 통상임금과 회사 규모를 입력하면 2026년 기준 출산전후휴가급여를 계산합니다. 우선지원대상기업·대규모기업, 다태아 여부를 반영합니다.",
+  title: `출산전후휴가급여 계산기 (${MATERNITY_YEAR}년 기준)`,
+  description: `월 통상임금과 회사 규모를 입력하면 ${MATERNITY_YEAR}년 기준 출산전후휴가급여를 계산합니다. 우선지원대상기업·대규모기업, 다태아 여부를 반영합니다.`,
   openGraph: {
-    title: "출산전후휴가급여 계산기 (2026년 기준)",
-    description:
-      "월 통상임금과 회사 규모를 입력하면 2026년 기준 출산전후휴가급여를 계산합니다.",
+    title: `출산전후휴가급여 계산기 (${MATERNITY_YEAR}년 기준)`,
+    description: `월 통상임금과 회사 규모를 입력하면 ${MATERNITY_YEAR}년 기준 출산전후휴가급여를 계산합니다.`,
   },
 };
 
@@ -52,7 +51,7 @@ const E_LARGE = ex(300, "large");
 const FAQ = [
   {
     q: "출산전후휴가급여는 어떻게 계산되나요?",
-    a: `출산전후휴가 90일(다태아 120일) 동안 고용보험이 통상임금에 상당하는 금액을 지급하되, 2026년 기준 월 ${man(MONTHLY_CAP)} 상한액(90일 총액 ${man(MONTHLY_CAP * 3)})이 적용됩니다. 시간급 통상임금이 시간급 최저임금(${MIN_HOURLY_WAGE.toLocaleString("ko-KR")}원)보다 낮으면 최저임금 기준으로 계산합니다. 최초 60일(다태아 75일)은 근로기준법상 유급휴가라 상한을 넘는 부분은 회사가 지급합니다.`,
+    a: `출산전후휴가 90일(다태아 120일) 동안 고용보험이 통상임금에 상당하는 금액을 지급하되, ${MATERNITY_YEAR}년 기준 월 ${man(MONTHLY_CAP)} 상한액(90일 총액 ${man(MONTHLY_CAP * 3)})이 적용됩니다. 시간급 통상임금이 시간급 최저임금(${MIN_HOURLY_WAGE.toLocaleString("ko-KR")}원)보다 낮으면 최저임금 기준으로 계산합니다. 최초 60일(다태아 75일)은 근로기준법상 유급휴가라 상한을 넘는 부분은 회사가 지급합니다.`,
   },
   {
     q: "회사가 주는 건가요, 정부가 주는 건가요?",
@@ -88,7 +87,7 @@ export default function Page() {
           출산전후휴가급여 계산기
         </h1>
         <p className="text-sm text-[#5B6478]">
-          월 통상임금과 회사 규모를 입력하면 2026년 기준 출산전후휴가급여를 계산합니다.
+          월 통상임금과 회사 규모를 입력하면 {MATERNITY_YEAR}년 기준 출산전후휴가급여를 계산합니다.
         </p>
       </header>
 

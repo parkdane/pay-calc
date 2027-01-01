@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import MoneyInput from "@/components/MoneyInput";
 import AdSlot from "@/components/AdSlot";
-import { calcMaternityLeavePay, MONTHLY_CAP, MIN_HOURLY_WAGE, type CompanySize } from "@/lib/maternityLeaveCalc";
+import { calcMaternityLeavePay, MATERNITY_YEAR, MONTHLY_CAP, MIN_HOURLY_WAGE, type CompanySize } from "@/lib/maternityLeaveCalc";
 
 const won = (n: number) => Math.round(n).toLocaleString("ko-KR") + "원";
 const manwon = (n: number) => (n / 10000).toLocaleString("ko-KR") + "만원";
@@ -99,7 +99,7 @@ export default function MaternityLeaveCalc() {
           </div>
 
           <div className="rounded-xl border border-[rgba(46,68,148,0.14)] bg-[rgba(46,68,148,0.03)] p-5 text-xs leading-relaxed text-[#7A8296]">
-            <p className="font-semibold text-[#5B6478] mb-2">2026년 기준 상하한액</p>
+            <p className="font-semibold text-[#5B6478] mb-2">{MATERNITY_YEAR}년 기준 상하한액</p>
             <ul className="space-y-1">
               <li>
                 · 상한: 월 {manwon(MONTHLY_CAP)} (90일 총액 {manwon(MONTHLY_CAP * 3)}, 다태아 120일 총액 {manwon(MONTHLY_CAP * 4)})

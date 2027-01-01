@@ -6,12 +6,17 @@
 //   최초 60일/75일은 통상임금이 고용보험 지급액보다 많으면 그 차액을 회사가 지급
 // - 대규모기업(대기업): 최초 60일/75일은 회사가 통상임금 100% 직접 지급(고용보험 지원 없음),
 //   이후 30일/45일만 고용보험이 지급
-// - 상한액: 2026년 월 220만원(90일 총액 660만원, 다태아 120일 총액 880만원)
-// - 하한액: 시간급 통상임금이 시간급 최저임금(2026년 10,320원)보다 낮으면 최저임금 기준으로 계산
+// - 상한액(30일): 고용노동부 「출산전후휴가 급여등 상한액 고시」 2026년 220만원, 2027년 225만원(2027.1.1 시행,
+//   90일 675만원·미숙아 100일 750만원·다태아 120일 900만원). 빌드 연도(RATE_YEAR)로 자동 전환
+// - 하한액: 시간급 통상임금이 그해 시간급 최저임금보다 낮으면 최저임금 기준으로 계산
 // - 월 환산시간 209시간(주 40시간제 기준, 주휴시간 포함) 사용, 일액은 월액 ÷ 30
 
-export const MONTHLY_CAP = 2_200_000;
-export const MIN_HOURLY_WAGE = 10_320;
+import { INS, RATE_YEAR } from "@/data/insuranceRates";
+
+const CAP_BY_YEAR: Record<number, number> = { 2026: 2_200_000, 2027: 2_250_000 };
+export const MATERNITY_YEAR = RATE_YEAR;
+export const MONTHLY_CAP = CAP_BY_YEAR[RATE_YEAR];
+export const MIN_HOURLY_WAGE = INS.minHourlyWage;
 export const STANDARD_MONTHLY_HOURS = 209;
 export const LEAVE_DAYS = { single: 90, multiple: 120 } as const;
 export const PAID_DAYS = { single: 60, multiple: 75 } as const; // 최초 유급 기간

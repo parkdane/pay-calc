@@ -121,9 +121,9 @@ export default function UnemploymentBenefitCalc() {
             </ul>
             <p className="mt-3">
               {BENEFIT_YEAR}년 1월 1일 이후 이직 기준 1일 하한액 {won(DAILY_LOWER_LIMIT)}({BENEFIT_YEAR}년 최저임금의 80% × 8시간),
-              상한액 {won(DAILY_UPPER_LIMIT)}(현행 시행령)입니다.
-              {DAILY_LOWER_LIMIT > DAILY_UPPER_LIMIT &&
-                " 하한액이 상한액보다 높아 하루 8시간 근로자는 하한액을 받습니다. 상한액을 최저임금에 연동하는 시행령 개정은 공포 원문을 확인한 뒤 반영합니다."}{" "}
+              상한액 {won(DAILY_UPPER_LIMIT)}
+              {BENEFIT_YEAR >= 2027 ? "(최저임금 × 8시간 × 1.374의 60%, 고용보험법 시행령 제68조)" : "(고용보험법 시행령 제68조)"}입니다.
+              {DAILY_LOWER_LIMIT > DAILY_UPPER_LIMIT && " 하한액이 상한액보다 높아 하루 8시간 근로자는 하한액을 받습니다."}{" "}
               실업 신고 후 7일간은 대기기간이라 지급되지 않습니다.
             </p>
           </div>

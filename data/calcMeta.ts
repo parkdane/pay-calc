@@ -32,8 +32,8 @@ export const CALC_META: Record<string, CalcMeta> = {
   },
   "leap-save": { sources: ["금융위원회 청년도약계좌 기여금 확대(2025.1 납입분부터)", "취급은행 청년도약계좌 약관(정부기여금 이자)"], updated: "2026-10-27" },
   "maternity-leave": {
-    sources: ["근로기준법 제74조", "남녀고용평등과 일·가정 양립 지원에 관한 법률 제18조", "고용보험법 제75조·제76조", "고용보험법 시행령 제101조(상·하한액)"],
-    updated: "2026-10-27",
+    sources: ["근로기준법 제74조", "남녀고용평등과 일·가정 양립 지원에 관한 법률 제18조", "고용보험법 제75조·제76조", "고용보험법 시행령 제101조(상·하한액)", `고용노동부 「출산전후휴가 급여등 상한액 고시」(${RATE_YEAR}년)`, `${RATE_YEAR}년 최저임금 고시`],
+    updated: rateUpdated("2026-10-27"),
   },
   "military-net": {
     sources: ["공무원보수규정 별표13(2026년 군인 봉급표)", "공무원수당 등에 관한 규정", "군인연금법(기여율)", "국민건강보험료율(2026년)", TAX_TABLE],
@@ -75,7 +75,7 @@ export const CALC_META: Record<string, CalcMeta> = {
     updated: "2026-10-27",
   },
   "unemployment-benefit": {
-    sources: ["고용보험법 제40조·제46조·제49조·제50조, 별표1(소정급여일수)", `${RATE_YEAR}년 최저임금 기준 구직급여 하한액, 고용보험법 시행령 제68조(상한액)`],
+    sources: ["고용보험법 제40조·제46조·제49조·제50조, 별표1(소정급여일수)", `${RATE_YEAR}년 최저임금 기준 구직급여 하한액`, "고용보험법 시행령 제68조(상한액, 2027.1.1 시행 대통령령 제37052호)"],
     updated: rateUpdated("2026-10-16"),
   },
   "worker-net": { sources: [INSURANCE, TAX_TABLE], updated: rateUpdated("2026-12-04") },

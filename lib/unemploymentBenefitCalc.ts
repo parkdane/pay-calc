@@ -2,15 +2,21 @@
 // 근거: 고용보험법 제46조(구직급여일액), 제48조·제50조(수급기간·소정급여일수, 별표1), 제49조(대기기간)
 // 하한액: 이직 당시 최저임금 × 80% × 8시간(고용보험법 제46조). 빌드 연도(RATE_YEAR)의 최저임금으로 자동 전환
 //   2026년 10,320원 → 66,048원 / 2027년 10,700원 → 68,480원
-// 상한액: 시행령 제68조 기초일액 상한 113,500원 × 60% = 68,100원(현행 시행령 기준).
-//   2027년 최저임금 연동 개정(2026.12.29 국무회의 의결)은 공포 원문 확인 후 반영
+// 상한액: 시행령 제68조 급여기초 임금일액 상한 × 60%
+//   2026년 이직: 113,500원 × 60% = 68,100원
+//   2027.1.1 이후 이직(대통령령 제37052호, 2026.12.31 공포): 이직일 최저임금 × 8시간 × 1.374 × 60%
+//   = 10,700 × 8 × 1.374 × 0.6 = 70,568.64원 → 70,569원(고용노동부 발표 금액, 원 미만 반올림)
 // 하한액이 상한액보다 높으면 하한액을 지급한다(제46조: 산정액이 하한보다 낮으면 하한액)
 // 소정급여일수는 2019.10.1 이후 이직자 기준(고용보험법 별표1, 2019.8.27 개정)
-import { INS, RATE_YEAR } from "@/data/insuranceRates";
+import { INSURANCE_BY_YEAR, RATE_YEAR, type InsuranceYear } from "@/data/insuranceRates";
+
+export const lowerLimitFor = (y: InsuranceYear) => INSURANCE_BY_YEAR[y].minHourlyWage * 0.8 * 8;
+export const upperLimitFor = (y: InsuranceYear) =>
+  y >= 2027 ? Math.round(INSURANCE_BY_YEAR[y].minHourlyWage * 8 * 1.374 * 0.6) : 68_100;
 
 export const BENEFIT_YEAR = RATE_YEAR;
-export const DAILY_UPPER_LIMIT = 68_100;
-export const DAILY_LOWER_LIMIT = INS.minHourlyWage * 0.8 * 8;
+export const DAILY_UPPER_LIMIT = upperLimitFor(RATE_YEAR);
+export const DAILY_LOWER_LIMIT = lowerLimitFor(RATE_YEAR);
 export const BENEFIT_RATE = 0.6;
 export const WAITING_DAYS = 7; // 대기기간(고용보험법 제49조)
 export const MIN_INSURED_DAYS = 180; // 최소 피보험단위기간(고용보험법 제40조)
