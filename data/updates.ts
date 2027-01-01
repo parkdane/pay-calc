@@ -7,6 +7,7 @@ export const UPDATES: UpdateEntry[] = [
   {
     date: "2027-01-01",
     items: [
+      { text: "대기업 평균연봉 가이드를 순위 중심으로 재구성: DART 사업보고서 기준 상위 10곳을 맨 앞에 배치", href: "/guide/salary-compare-guide" },
       { text: "이용 통계 분석을 위해 Google 애널리틱스(Google 태그 관리자)를 도입하고 개인정보처리방침에 수집 항목과 거부 방법을 추가", href: "/privacy" },
       { text: "4대보험·첫 월급·국민연금 지역가입자 가이드를 2027년 요율(국민연금 5%, 장기요양 건강보험료의 13.9%, 고용보험 1%)로 전환", href: "/guide/four-insurance-explained" },
       { text: "실업급여 계산기·가이드를 2027년 이직 기준으로 전환: 하한액 68,480원(최저임금 10,700원 × 80% × 8시간), 상한액 70,569원(최저임금 × 8시간 × 1.374의 60%, 고용보험법 시행령 제68조 2026.12.31 개정)", href: "/calc/unemployment-benefit" },

@@ -105,11 +105,13 @@ export const taxFreeGap = (() => {
 const companies = [...salaryCompare.companies].sort((a, b) => b.avgSalary - a.avgSalary);
 export const companyDate = salaryCompare.updatedAt.slice(0, 10);
 export const companyCount = companies.length;
-export const companyTopRows = companies.slice(0, 5).map((c) => [
-  c.name,
+/** 사업보고서 기준 연도(가장 많이 쓰인 연도) */
+export const companyYear = Math.max(...companies.map((c) => c.year));
+// 모바일 390px에서 가로 스크롤 없이 보이도록 3열
+export const companyTopRows = companies.slice(0, 10).map((c, i) => [
+  `${i + 1}. ${c.name}`,
   man(c.avgSalary),
   c.employeeCount ? `${c.employeeCount.toLocaleString("ko-KR")}명` : "-",
-  c.avgTenure ? `${c.avgTenure}년` : "-",
 ]);
 const smallest = companies.reduce((a, b) => (b.employeeCount < a.employeeCount ? b : a), companies[0]);
 export const companySmallest = { name: smallest.name, count: smallest.employeeCount, avg: smallest.avgSalary };

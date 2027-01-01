@@ -782,13 +782,22 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "salary-compare-guide",
-    title: "대기업 평균연봉 보는 법: DART 1인평균급여액의 의미와 한계",
-    desc: "전자공시(DART)에 나오는 1인평균급여액은 재직 전 직원의 평균입니다. 내 예상 연봉과 다를 수 있는 이유를 정리했습니다.",
+    title: `대기업 평균연봉 순위 TOP 10: DART ${GX.companyYear}년 사업보고서 ${GX.companyCount}곳 비교`,
+    desc: `대기업 ${GX.companyCount}곳의 1인평균급여액 순위와 직원 수를 DART ${GX.companyYear}년 사업보고서로 정리했습니다. 평균연봉이 내 예상 연봉과 다른 이유와 실수령액 환산도 함께 봅니다.`,
     date: "2026-08-20",
     updated: "2027-01-01",
     calcHref: "/calc/salary-compare",
     calcLabel: "대기업 연봉과 비교하기",
     sections: [
+      {
+        h2: `평균연봉 순위 TOP 10 (DART ${GX.companyYear}년 사업보고서)`,
+        paragraphs: [
+          `이 사이트가 매일 갱신하는 대기업 ${GX.companyCount}곳의 DART 1인평균급여액 기준(${GX.companyDate} 갱신) 상위 10곳입니다. 금융지주처럼 본사 인력만 적은 회사는 직원 수가 수백 명 수준이라, 직원 수를 함께 봐야 평균연봉이 높은 이유가 보입니다.`,
+          `직원 수가 적은 회사는 평균이 특히 왜곡되기 쉽습니다. 이 목록에서 직원 수가 가장 적은 곳(${GX.companySmallest.name})은 ${GX.companySmallest.count.toLocaleString("ko-KR")}명의 평균이 ${GX.man(GX.companySmallest.avg)}입니다. 지주회사처럼 본사 인력만 소수 있는 경우 고연차 비중이 높아 평균이 크게 올라갑니다.`,
+          `목록 한가운데 있는 ${GX.companyMedian.name}의 평균 ${GX.man(GX.companyMedian.avg)}을 실수령액으로 바꾸면 월 약 ${GX.won(GX.companyMedian.net)}입니다(부양가족 본인 1명 기준). 다만 평균연봉에는 성과급 등 연도별 변동분이 섞여 있어 매달 받는 금액과는 다를 수 있습니다.`,
+        ],
+        table: { head: ["순위·회사", "1인평균급여액", "직원 수"], rows: GX.companyTopRows, minWidth: 0 },
+      },
       {
         h2: "1인평균급여액은 공식 회계 자료입니다",
         paragraphs: [
@@ -816,15 +825,6 @@ export const GUIDES: Guide[] = [
           "DART 사업보고서의 1인평균급여액은 회사 전체 평균만 공개할 뿐, 신입·대리·과장 같은 직급별 세부 연봉은 공시 의무가 없어 알 수 없습니다. 채용 사이트나 익명 커뮤니티에 도는 직급별 연봉은 공식 자료가 아니라 개인들이 자발적으로 공유한 참고치입니다.",
           "정확한 직급별 연봉이 궁금하다면 해당 기업 채용 공고의 연봉 범위 안내나, 실제 재직자·이직 경험자의 후기를 여러 개 교차 확인하는 것이 공시 자료보다 오히려 실질적인 도움이 될 수 있습니다.",
         ],
-      },
-      {
-        h2: "실제 데이터로 보면: 평균연봉 상위 기업",
-        paragraphs: [
-          `이 사이트가 매일 갱신하는 대기업 ${GX.companyCount}곳의 DART 1인평균급여액 기준(${GX.companyDate} 갱신) 상위 5곳입니다. 직원 수와 평균 근속연수를 함께 보면 평균연봉이 높은 이유가 일부 설명됩니다.`,
-          `직원 수가 적은 회사는 평균이 특히 왜곡되기 쉽습니다. 이 목록에서 직원 수가 가장 적은 곳(${GX.companySmallest.name})은 ${GX.companySmallest.count.toLocaleString("ko-KR")}명의 평균이 ${GX.man(GX.companySmallest.avg)}입니다. 지주회사처럼 본사 인력만 소수 있는 경우 고연차 비중이 높아 평균이 크게 올라갑니다.`,
-          `목록 한가운데 있는 ${GX.companyMedian.name}의 평균 ${GX.man(GX.companyMedian.avg)}을 실수령액으로 바꾸면 월 약 ${GX.won(GX.companyMedian.net)}입니다(부양가족 본인 1명 기준). 다만 평균연봉에는 성과급 등 연도별 변동분이 섞여 있어 매달 받는 금액과는 다를 수 있습니다.`,
-        ],
-        table: { head: ["회사", "1인평균급여액", "직원 수", "평균 근속"], rows: GX.companyTopRows, minWidth: 480 },
       },
     ],
   },
